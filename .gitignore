@@ -1,0 +1,16 @@
+# Secrets et configuration locale
+.env
+config.local.php
+
+# Dépendances
+node_modules/
+vendor/
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Journaux
+*.log
