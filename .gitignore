@@ -1,5 +1,6 @@
 # Secrets et configuration locale
 .env
+.env.local
 config.local.php
 
 # Dépendances
@@ -9,8 +10,18 @@ vendor/
 # Système et éditeurs
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
 .idea/
 
-# Journaux
+# Fichiers temporaires et cache
 *.log
+*.tmp
+*.bak
+*.swp
+.phpunit.result.cache
+
+# Fichiers sources graphiques lourds (garder les exports WebP/PNG/SVG optimisés)
+*.psd
+*.ai
+*.jsx

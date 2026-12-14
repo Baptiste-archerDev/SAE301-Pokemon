@@ -271,11 +271,11 @@ Chaque membre commit **avec son propre compte** : l'absence de participation ent
 
 | Membre | Rôle | Branches principales |
 | --- | --- | --- |
-| à compléter | | |
-| à compléter | | |
-| à compléter | | |
-| à compléter | | |
-| à compléter | | |
+| `@Baptiste-archerDev` | à compléter | à compléter |
+| `@Skyzzvisuals` | à compléter | à compléter |
+| `@lemarwaris32-sudo` | à compléter | à compléter |
+| `@AlphaKodossaNjr` | à compléter | à compléter |
+| `@KevinDuclos667` | à compléter | à compléter |
 
 Le suivi agile se fait sur Trello (voir [Liens du projet](#liens-du-projet)).
 
