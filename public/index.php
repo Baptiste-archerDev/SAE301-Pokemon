@@ -1,9 +1,18 @@
+<?php
+
+// Active la vérification stricte des types
+declare(strict_types=1);
+
+// Page visiteur de PokéSafari. Les données du Pokédex arriveront par l'API à l'étape B2.
+$titrePage = 'PokéSafari';
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PokéSafari</title>
+    <title><?= htmlspecialchars($titrePage, ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="description" content="PokéSafari, visite virtuelle en 2D inspirée de Pokémon Noir et Blanc : explorez les lieux d'Unys et complétez votre Pokédex.">
     <link rel="preload" href="assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/fenetres.css">
@@ -11,7 +20,7 @@
 </head>
 <body>
     <main id="exploration">
-        <h1 class="lecteur">PokéSafari</h1>
+        <h1 class="lecteur"><?= htmlspecialchars($titrePage, ENT_QUOTES, 'UTF-8') ?></h1>
 
         <button class="ouvrir-pokedex" id="ouvrir-pokedex" aria-controls="pokedex" aria-expanded="false">
             <span class="lecteur">Ouvrir le Pokédex</span>

@@ -1,7 +1,7 @@
 # B1 · P0 · Créer le Pokédex et les fiches
 
 - **Branche** : `feature/pokedex` → `develop`
-- **Fichiers** : `public/index.html`, `public/assets/css/fenetres.css`, `public/assets/js/pokedex.js`, `public/assets/fonts/press-start-2p-latin.woff2`
+- **Fichiers** : `public/index.php` (demandé en `index.html` dans les prompts, passé en PHP à la demande de l'équipe), `public/assets/css/fenetres.css`, `public/assets/js/pokedex.js`, `public/assets/fonts/press-start-2p-latin.woff2`
 - **Outil / modèle** : Claude Code (Claude Opus 5.5)
 
 ## 1. Objectif
@@ -28,7 +28,7 @@ Deux prompts itératifs ont été envoyés. La première version ne parlait pas 
 ## 3. Résultat et validation
 
 - Valeurs reprises du relevé Figma (`/mnt/project-files/maquette-pokedex/releve-pokedex.md`) : panneau 572 px, coque `#962924`, écran `#F7EDDC`, cases 158 × 121 avec gap 16, bordures pixel en 4 couches, cartouche N° / types `#19273E` rayon 4 px, police Press Start 2P (hébergée localement, sous-ensemble latin, 12 Ko).
-- Exemples : `index.html?exemple=0`, `?exemple=1` (par défaut, comme la maquette) et `?exemple=9`.
+- Exemples : `index.php?exemple=0`, `?exemple=1` (par défaut, comme la maquette) et `?exemple=9`.
 - Testé dans Chromium (1440 × 960 et 390 × 844) : compteur 0/9, 1/9, 9/9 ; cases inconnues sans nom ; Échap ferme d'abord le menu des types, puis la fiche (focus rendu à la case), puis le panneau (focus rendu à `#ouvrir-pokedex`) ; arrière-plan `inert` en superposition ; aucune erreur console.
 
 ## 4. Écarts avec la maquette (approximations signalées)
