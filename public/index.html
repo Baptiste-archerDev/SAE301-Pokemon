@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <!-- =====================================
+         CONFIGURATION GÉNÉRALE
+    ====================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PokéSafari</title>
+
+    <meta name="description"
+        content="PokéSafari : explorez la région d'Unys, découvrez des Pokémon et construisez votre collection.">
+
+    <!-- =====================================
+         FEUILLES DE STYLE
+    ====================================== -->
+
+    <link rel="stylesheet" href="assets/css/fondations.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         APPLICATION PRINCIPALE
+         Responsable : Alpha
+    ====================================== -->
+
+    <div id="application">
+
+
+        <!-- =====================================
+             ÉCRAN 1 : ACCUEIL
+             Responsable : Alpha
+             Carte : A1a / A1b
+        ====================================== -->
+
+        <section id="accueil" aria-label="Accueil PokéSafari">
+
+            <!-- VERSION BLANCHE : RESHIRAM -->
+
+            <div class="version version-blanche">
+
+                <a href="#selection" class="version-link">
+
+                    <div class="version-content">
+
+                        <p class="pokemon-name">RESHIRAM</p>
+
+                        <h1>Version Blanc</h1>
+
+                        <div class="separator"></div>
+
+                    </div>
+
+                    <div class="pokemon-image">
+
+                        <img
+                            src="assets/animation/reshiram.gif"
+                            alt="Reshiram, Pokémon légendaire de la version Blanche">
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- VERSION NOIRE : ZEKROM -->
+
+            <div class="version version-noire">
+
+                <a href="#selection" class="version-link">
+
+                    <div class="version-content">
+
+                        <p class="pokemon-name">ZEKROM</p>
+
+                        <h2>Version Noir</h2>
+
+                        <div class="separator"></div>
+
+                    </div>
+
+                    <div class="pokemon-image">
+
+                        <img
+                            src="assets/animation/zekrom.gif"
+                            alt="Zekrom, Pokémon légendaire de la version Noire">
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- BLOC CENTRAL POKÉSAFARI -->
+
+            <div class="version-selector">
+
+                <div class="logo-container">
+
+                    <img
+                        src="assets/logo/logo.svg"
+                        alt="Logo PokéSafari">
+
+                </div>
+
+                <p>Choisis ta version</p>
+
+            </div>
+
+
+            <!-- REPRISE DE PROGRESSION -->
+
+            <a href="#selection" class="resume-button">
+
+                Reprendre la progression
+
+                <span aria-hidden="true"></span>
+
+            </a>
+
+        </section>
+
+
+        <!-- =====================================
+             ÉCRAN 2 : SÉLECTION
+             Responsable : Alpha
+             Carte : A2a / A2b
+        ====================================== -->
+
+        <section id="selection" hidden>
+
+            <!--
+                Zone réservée à la sélection du compagnon.
+
+                Les trois compagnons seront présentés ici.
+                Le choix sera relié à la visite et à la progression.
+
+                Les interactions seront ajoutées dans commun.js
+                et visite.js selon le guide.
+            -->
+
+        </section>
+
+
+        <!-- =====================================
+             ÉCRAN 3 : EXPLORATION
+             Responsable : Alpha / Tom / Baptiste
+        ====================================== -->
+
+        <section id="exploration" hidden>
+
+            <!--
+                Zone principale de l'exploration.
+
+                Tom :
+                - Carte
+                - Destinations
+                - Lieux
+                - Rencontres
+                - Découvertes
+                - Grotte
+
+                Baptiste :
+                - Pokédex
+                - Fiches Pokémon
+                - Collection
+                - Journal
+                - Signalements
+
+                Les identifiants et les modèles nécessaires
+                seront ajoutés selon les cartes Trello.
+            -->
+
+        </section>
+
+
+    </div>
+
+</body>
+
+</html>
