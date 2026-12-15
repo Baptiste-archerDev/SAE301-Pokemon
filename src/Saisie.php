@@ -2,9 +2,32 @@
 
 declare(strict_types=1);
 
-// Regroupe les vérifications utilisées par Visite et Anecdote.
+// Vérifie les valeurs reçues avant de les utiliser dans le site.
 class Saisie
 {
+    // Un identifiant reçu dans l'URL est souvent du texte, par exemple "12".
+    public static function entier(mixed $valeur, int $maximum = 4294967295): int
+    {
+        // On refuse les décimaux, les booléens et les tableaux avant la conversion.
+        if (!is_int($valeur) && !is_string($valeur)) {
+            throw new ErreurSite('Le nombre indiqué est invalide.');
+        }
+
+        // Les identifiants MySQL commencent à 1 et ne contiennent que des chiffres.
+        if (!preg_match('/^[1-9][0-9]*$/D', (string) $valeur) || $valeur > $maximum) {
+            throw new ErreurSite('Le nombre indiqué est invalide.');
+        }
+
+        return (int) $valeur;
+    }
+
+    // Transforme le choix du visiteur en version du jeu.
+    public static function mode(mixed $valeur): ModeJeu
+    {
+        $version = self::choix($valeur, ['Noir', 'Blanc']);
+        return ModeJeu::from($version);
+    }
+
     // Accepte uniquement une valeur présente dans la liste autorisée.
     public static function choix(mixed $valeur, array $possibilites): string
     {
