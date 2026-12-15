@@ -17,6 +17,27 @@ const filtrer = trouver('#filtrer');
 const listeTypes = trouver('#liste-types');
 const superpose = matchMedia('(max-width: 960px), (max-aspect-ratio: 11/10)');
 
+// ---------- Écriture en majuscules pixel ----------
+
+// Dans Press Start 2P, les capitales accentuées (É, È…) sont dessinées plus petites
+// et ressemblent à des minuscules. La maquette écrit donc « POKEDEX » sans accent.
+// On affiche la version sans accent et on garde le texte exact pour les lecteurs d'écran.
+function majusculesPixel(texte) {
+    return texte.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+}
+
+function ecrireEnMajuscules(element, texte = element.textContent.trim()) {
+    const visible = document.createElement('span');
+    const lecteur = document.createElement('span');
+    visible.setAttribute('aria-hidden', 'true');
+    visible.textContent = majusculesPixel(texte);
+    lecteur.className = 'lecteur';
+    lecteur.textContent = texte;
+    element.replaceChildren(visible, lecteur);
+}
+
+for (const element of tous('[data-majuscules]')) ecrireEnMajuscules(element);
+
 // Case qui a ouvert la fiche, pour lui rendre le focus à la fermeture
 let declencheur = null;
 
@@ -60,7 +81,7 @@ export function ouvrirFicheLocale(pokemon) {
     fermerFiche.textContent = 'Au Pokédex';
     trouver('.miniature', article).src = pokemon.image;
     trouver('.portrait', ficheDialog).src = pokemon.image;
-    trouver('.etiquette', article).textContent = 'N° ' + pokemon.numero + ' · ' + pokemon.types.join(' / ');
+    ecrireEnMajuscules(trouver('.etiquette', article), 'N° ' + pokemon.numero + ' · ' + pokemon.types.join(' / '));
     trouver('h2', article).textContent = pokemon.nom;
     trouver('.texte-fiche', article).textContent = pokemon.description;
     // Ouverte depuis le Pokédex : la fiche est forcément déjà découverte

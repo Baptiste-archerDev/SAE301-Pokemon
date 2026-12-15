@@ -28,7 +28,7 @@ $titrePage = 'PokéSafari';
 
         <aside class="pokedex" id="pokedex" aria-labelledby="titre-pokedex" hidden>
             <header>
-                <h2 id="titre-pokedex">Pokédex</h2>
+                <h2 id="titre-pokedex" data-majuscules>Pokédex</h2>
                 <output id="compteur"></output>
             </header>
             <div class="feuillet">

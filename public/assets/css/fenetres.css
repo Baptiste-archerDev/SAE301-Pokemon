@@ -190,7 +190,6 @@ button.papier:where(:disabled) {
     margin: 0;
     font-size: 16px;
     font-weight: 400;
-    text-transform: uppercase;
 }
 
 #compteur {
@@ -496,7 +495,6 @@ button.papier:where(:disabled) {
     border: 1px solid var(--papier-relief);
     border-radius: 4px;
     font-size: 12px;
-    text-transform: uppercase;
     color: var(--texte-sur-sombre);
     background: var(--mode-nuit);
 }
