@@ -1,0 +1,656 @@
+/* =========================================================
+   PokéSafari · Fenêtres : Pokédex et fiche Pokémon (B1 · P0)
+   Valeurs relevées dans la maquette Figma (page « Maquette »,
+   écrans « Concept 04 · Rechercher dans le Pokédex » et
+   « Rencontre · Fiche d'Émolga »).
+   ========================================================= */
+
+@font-face {
+    font-family: 'Press Start 2P';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/press-start-2p-latin.woff2') format('woff2');
+}
+
+:root {
+    /* Pokédex (coque rouge) */
+    --pokedex-coque: #962924;
+    --pokedex-relief: #c53731;
+    /* Papier et contours pixel-art */
+    --papier-contour: #472f1f;
+    --papier-lumiere: #ffe6ac;
+    --papier-relief: #f2b54c;
+    --papier-creme: #fff4d9;
+    --papier-page: #f7eddc;
+    --papier-lignes: #d4b791;
+    --papier-replis: #e9d6b8;
+    --papier-bordure: #b8781d;
+    /* Textes */
+    --texte-encre: #322115;
+    --texte-sur-sombre: #fff4d9;
+    --texte-inconnu: #b89670;
+    --texte-annotation: #795638;
+    /* Cartouches et états */
+    --mode-nuit: #19273e;
+    --decouverte-contour: #347965;
+    --decouverte-badge: #dceee7;
+    --decouverte-statut: #1c4138;
+    --marque-pokeball: #e44b43;
+    --focus: #2d62a4; /* Bleu Safari de la charte */
+
+    --police-jeu: 'Press Start 2P', ui-monospace, monospace;
+    --espace-xs: 8px;
+    --espace-sm: 12px;
+    --espace-md: 16px;
+    --espace-xl: 24px;
+    --espace-4xl: 36px;
+}
+
+/* Base minimale en attendant style.css (lot front-integration) */
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--papier-page);
+}
+
+/* Coins « en escalier » pixel-art : --coin = taille de l'encoche */
+.papier,
+.pokedex,
+.ouvrir-pokedex {
+    --c: var(--coin, 6px);
+    --s: calc(var(--c) / 3);
+    clip-path: polygon(
+        0 var(--c), var(--s) var(--c), var(--s) var(--s), var(--c) var(--s), var(--c) 0,
+        calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--c), 100% var(--c),
+        100% calc(100% - var(--c)), calc(100% - var(--s)) calc(100% - var(--c)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--c)) calc(100% - var(--s)), calc(100% - var(--c)) 100%,
+        var(--c) 100%, var(--c) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--c)), 0 calc(100% - var(--c))
+    );
+}
+
+/* Bordure pixel des boutons, champs et menus (4 couches empilées) */
+.papier {
+    background: var(--papier-creme);
+    color: var(--texte-encre);
+    box-shadow:
+        inset 0 0 0 1px var(--papier-contour),
+        inset 0 0 0 2px var(--papier-lumiere),
+        inset 0 0 0 3px var(--papier-relief);
+}
+
+/* :where() garde une spécificité nulle pour laisser chaque bouton fixer sa taille */
+:where(button.papier) {
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+button.papier:where(:hover) {
+    background: var(--papier-lumiere);
+}
+
+button.papier:where(:active) {
+    background: var(--papier-replis);
+}
+
+button.papier:where(:disabled) {
+    cursor: default;
+}
+
+/* Focus clavier visible, dessiné à l'intérieur car les coins sont découpés */
+#exploration :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -5px;
+}
+
+.lecteur {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.sprite {
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+/* ---------- Pokédex replié : icône en bas à droite ---------- */
+
+.ouvrir-pokedex {
+    --coin: 9px;
+    position: fixed;
+    right: var(--espace-4xl);
+    bottom: var(--espace-4xl);
+    z-index: 10;
+    width: 124px;
+    height: 158px;
+    border: 0;
+    cursor: pointer;
+    /* Approximation : l'icône « Pack PokéSafari · 7 » n'est pas encore exportée */
+    background:
+        radial-gradient(circle at 22% 13%, var(--focus) 0 9px, var(--papier-contour) 9px 11px, transparent 11px),
+        linear-gradient(var(--papier-page), var(--papier-page)) 50% 62% / 70% 46% no-repeat,
+        var(--pokedex-coque);
+    box-shadow:
+        inset 0 0 0 2px var(--papier-contour),
+        inset 0 0 0 4px var(--pokedex-relief);
+}
+
+.ouvrir-pokedex:hover {
+    filter: brightness(1.1);
+}
+
+.ouvrir-pokedex[aria-expanded="true"] {
+    visibility: hidden;
+}
+
+/* ---------- Panneau Pokédex ouvert (572 × 610) ---------- */
+
+.pokedex {
+    --coin: 9px;
+    position: fixed;
+    right: var(--espace-4xl);
+    bottom: var(--espace-4xl);
+    z-index: 20;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 572px;
+    max-height: calc(100dvh - 2 * var(--espace-md));
+    padding: 18px 16px 11px;
+    font-family: var(--police-jeu);
+    color: var(--texte-encre);
+    background: var(--pokedex-coque);
+    box-shadow:
+        inset 0 0 0 2px var(--papier-contour),
+        inset 0 0 0 4px var(--pokedex-coque),
+        inset 0 0 0 5px var(--pokedex-relief);
+}
+
+.pokedex[hidden] {
+    display: none;
+}
+
+.pokedex header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 6px 10px;
+    color: var(--texte-sur-sombre);
+}
+
+.pokedex h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+#compteur {
+    font-size: 12px;
+}
+
+.feuillet {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 11px 13px 14px;
+    background: var(--papier-page);
+}
+
+/* Recherche et filtre */
+
+#recherche {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.barre {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 216px;
+    height: 28px;
+    padding: 0 8px 0 33px;
+    /* Loupe pixel 17 × 17 à 8 px du bord */
+    background:
+        radial-gradient(circle at 7px 7px, transparent 0 4px, var(--papier-contour) 4px 6px, transparent 6px) 8px 50% / 17px 17px no-repeat,
+        linear-gradient(45deg, transparent 0 46%, var(--papier-contour) 46% 60%, transparent 60%) 17px calc(50% + 5px) / 7px 7px no-repeat,
+        var(--papier-creme);
+}
+
+.barre input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font: 8px var(--police-jeu);
+    color: var(--texte-encre);
+    background: transparent;
+}
+
+.barre input::placeholder {
+    color: var(--texte-encre);
+    opacity: 1;
+}
+
+.barre input:focus-visible {
+    outline: none;
+}
+
+.barre:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: -5px;
+}
+
+.filtres {
+    position: relative;
+}
+
+.type {
+    position: relative;
+    width: 178px;
+    height: 28px;
+    padding: 0 28px 0 8px;
+    font-size: 8px;
+    text-align: left;
+}
+
+/* Chevron 11 × 6 */
+.type::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid var(--papier-contour);
+    border-bottom: 2px solid var(--papier-contour);
+    transform: translateY(-70%) rotate(45deg);
+}
+
+.type[aria-expanded="true"]::after {
+    transform: translateY(-20%) rotate(-135deg);
+}
+
+#liste-types {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 178px;
+    padding: 4px;
+}
+
+#liste-types[hidden] {
+    display: none;
+}
+
+#liste-types button {
+    display: block;
+    width: 100%;
+    height: 30px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 3px;
+    font: 8px var(--police-jeu);
+    color: var(--texte-encre);
+    text-align: left;
+    background: transparent;
+    cursor: pointer;
+}
+
+#liste-types button:hover,
+#liste-types button[aria-pressed="true"] {
+    background: var(--papier-replis);
+}
+
+#resultats {
+    margin: 0 0 var(--espace-sm);
+    font-size: 8px;
+    line-height: 1.6;
+}
+
+/* Grille des 9 cases (3 × 3, cases 158 × 121) */
+
+#collection {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 158px));
+    grid-auto-rows: 121px;
+    gap: 21px 16px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#collection li {
+    box-sizing: border-box;
+    border-top: 1px solid var(--papier-lignes);
+}
+
+#collection li > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    font: 12px var(--police-jeu);
+    color: var(--texte-encre);
+    background: transparent;
+    cursor: pointer;
+}
+
+#collection li > button:hover {
+    background: var(--papier-creme);
+}
+
+#collection li > button img {
+    width: 99px;
+    height: 99px;
+}
+
+#collection li > button span {
+    margin-top: 2px;
+}
+
+.inconnu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 8px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--texte-annotation);
+}
+
+.inconnu span {
+    font-size: 24px;
+    color: var(--texte-inconnu);
+}
+
+/* Pied du panneau */
+
+.pokedex footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--espace-sm);
+    margin-top: 9px;
+    padding-right: 8px;
+}
+
+#pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-xs);
+    margin-right: auto;
+    font-size: 8px;
+    color: var(--texte-sur-sombre);
+}
+
+#pagination[hidden] {
+    display: none;
+}
+
+#pagination button {
+    width: 33px;
+    height: 33px;
+    font-size: 12px;
+}
+
+.replier {
+    width: 138px;
+    height: 33px;
+    font-size: 12px;
+}
+
+/* ---------- Fiche Pokémon : plein écran, bandeau en bas ---------- */
+
+#fiche {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: var(--espace-4xl);
+    border: 0;
+    font-family: var(--police-jeu);
+    color: var(--texte-encre);
+    /* Le décor du lieu reste visible derrière la fiche */
+    background: transparent;
+}
+
+#fiche[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+}
+
+#fiche::backdrop {
+    background: rgb(25 39 62 / 0.55);
+}
+
+.retour-lieu {
+    --coin: 9px;
+    justify-self: start;
+    min-height: 62px;
+    padding: 0 28px;
+    font-size: 16px;
+}
+
+.retour-lieu::before {
+    content: '← ';
+}
+
+.portrait {
+    align-self: center;
+    width: min(320px, 40dvh, 70vw);
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.details-fiche {
+    width: min(1300px, 100%);
+}
+
+.details-fiche article {
+    --coin: 9px;
+    display: grid;
+    grid-template-columns: 182px 1fr auto;
+    gap: 48px;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 245px;
+    padding: 27px 44px;
+    box-shadow:
+        inset 0 0 0 3px var(--papier-contour),
+        inset 0 0 0 5px var(--papier-lumiere),
+        inset 0 0 0 6px var(--papier-relief);
+}
+
+.miniature {
+    width: 182px;
+    height: 182px;
+}
+
+.etiquette {
+    display: inline-block;
+    margin: 0 0 22px;
+    padding: 8px 12px;
+    border: 1px solid var(--papier-relief);
+    border-radius: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--texte-sur-sombre);
+    background: var(--mode-nuit);
+}
+
+.details-fiche h2 {
+    margin: 0 0 30px;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.texte-fiche {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ajout {
+    display: grid;
+    gap: var(--espace-xs);
+    justify-items: end;
+}
+
+.ajouter {
+    --coin: 9px;
+    min-width: 350px;
+    min-height: 73px;
+    padding: 0 24px;
+    font-size: 16px;
+    box-shadow:
+        inset 0 0 0 3px var(--papier-contour),
+        inset 0 0 0 5px var(--papier-lumiere),
+        inset 0 0 0 6px var(--papier-relief);
+}
+
+.ajouter.valide,
+.ajouter.valide:hover {
+    color: var(--decouverte-statut);
+    background: var(--decouverte-badge);
+    box-shadow:
+        inset 0 0 0 3px var(--decouverte-contour),
+        inset 0 0 0 5px var(--decouverte-badge),
+        inset 0 0 0 6px var(--decouverte-contour);
+}
+
+.erreur {
+    margin: 0;
+    font-size: 8px;
+    line-height: 1.6;
+    color: var(--pokedex-coque);
+}
+
+.erreur:empty {
+    display: none;
+}
+
+/* ---------- Petits écrans : Pokédex en superposition centrée ---------- */
+
+@media (max-width: 960px), (max-aspect-ratio: 11/10) {
+    .ouvrir-pokedex {
+        --coin: 6px;
+        right: var(--espace-md);
+        bottom: var(--espace-md);
+        width: 54px;
+        height: 69px;
+        background:
+            radial-gradient(circle at 22% 13%, var(--focus) 0 4px, var(--papier-contour) 4px 5px, transparent 5px),
+            linear-gradient(var(--papier-page), var(--papier-page)) 50% 62% / 70% 46% no-repeat,
+            var(--pokedex-coque);
+    }
+
+    .pokedex {
+        top: 50%;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: min(572px, calc(100vw - 2 * var(--espace-sm)));
+        max-height: calc(100dvh - 2 * var(--espace-sm));
+        transform: translate(-50%, -50%);
+    }
+
+    /* Voile derrière le panneau superposé */
+    #exploration:has(.pokedex:not([hidden]))::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 15;
+        background: rgb(25 39 62 / 0.55);
+    }
+
+    #fiche {
+        padding: var(--espace-md);
+    }
+
+    .retour-lieu {
+        min-height: 48px;
+        padding: 0 var(--espace-md);
+        font-size: 12px;
+    }
+
+    .details-fiche article {
+        grid-template-columns: 96px 1fr;
+        gap: var(--espace-md);
+        min-height: 0;
+        padding: var(--espace-xl);
+    }
+
+    .miniature {
+        width: 96px;
+        height: 96px;
+    }
+
+    .details-fiche h2 {
+        margin-bottom: var(--espace-sm);
+        font-size: 20px;
+    }
+
+    .etiquette {
+        margin-bottom: var(--espace-sm);
+        font-size: 8px;
+    }
+
+    .ajout {
+        grid-column: 1 / -1;
+        justify-items: stretch;
+    }
+
+    .ajouter {
+        min-width: 0;
+        min-height: 56px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 680px) {
+    #recherche {
+        flex-wrap: wrap;
+    }
+
+    .barre,
+    .filtres,
+    .type,
+    #liste-types {
+        width: 100%;
+    }
+
+    #collection {
+        grid-template-columns: repeat(2, minmax(0, 158px));
+        gap: var(--espace-md);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
