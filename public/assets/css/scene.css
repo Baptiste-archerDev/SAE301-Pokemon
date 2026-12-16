@@ -1,0 +1,57 @@
+#etat-scene:empty { margin: 0; }
+.scene {
+    --rencontre-ombre-au-sol: #20191e;
+    --mode-nuit: #101226;
+    max-width: 1200px;
+    margin: auto;
+}
+.scene button { cursor: pointer; border: 0; font: inherit; }
+.scene button:focus-visible { outline: 3px solid #fcab2d; outline-offset: 3px; }
+.scene .paysage { position: relative; aspect-ratio: 3/2; width: min(100%, 96vh); margin: auto; overflow: hidden; }
+#decor { display: block; width: 100%; height: 100%; position: absolute; }
+#retour-carte { position: absolute; top: 4%; left: 3%; padding: 8px 12px; color: #332719; background: #fff3d4; }
+.scene .rencontre { padding: 0; background: none; min-width: 44px; }
+.scene .rencontre img { display: block; }
+.scene .rencontre:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 6px white); }
+.scene .informations { padding: 16px; background: #fff3d4; color: #332719; }
+#nom-lieu { margin: 0; font-size: 1.4rem; }
+#deplier { padding: 8px 0; background: none; text-decoration: underline; color: #7e3020; }
+
+.scene .rencontre {
+    --largeur: 24%;
+    --pied: 90%;
+    --ombre: 64%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--largeur);
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+}
+.scene .rencontre img { width: 100%; }
+.scene .rencontre::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: var(--pied);
+    width: var(--ombre);
+    height: 11%;
+    transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+    border-radius: 50%;
+    background: var(--rencontre-ombre-au-sol);
+    opacity: .53;
+    filter: blur(4px);
+    mix-blend-mode: multiply;
+    z-index: -1;
+}
+.scene.nuit .rencontre::before { background: var(--mode-nuit); opacity: .7; }
+/* Placement et ombres des planches Unys. Les nouveaux visuels restent centrés. */
+.scene[data-decor="foret-jour"] .rencontre { left: 52.3%; top: 46%; --largeur: 26.4%; --angle: 9deg; }
+.scene[data-decor="foret-nuit"] .rencontre { left: 41%; top: 42%; --largeur: 25.5%; --pied: 104%; --ombre: 45%; }
+.scene[data-decor="desert-jour"] .rencontre { top: 58%; --largeur: 32%; --pied: 98%; --ombre: 40%; }
+.scene[data-decor="desert-nuit"] .rencontre { top: 63.5%; --largeur: 27%; --angle: 11deg; }
+.scene[data-decor^="mont-"] .rencontre { left: 49%; top: 48%; --largeur: 31%; --pied: 96%; --ombre: 50%; }
+.scene[data-decor="mont-nuit"] .rencontre { --largeur: 26%; }
+.scene[data-decor="volucite-jour"] .rencontre { left: 23.7%; top: 48%; --largeur: 18.5%; --pied: 110%; }
+.scene[data-decor="volucite-nuit"] .rencontre { left: 61%; top: 54%; --largeur: 30%; --angle: 14deg; }
+.scene[data-decor^="grotte-"] .rencontre { top: 43%; --largeur: 38%; --angle: 7deg; }
