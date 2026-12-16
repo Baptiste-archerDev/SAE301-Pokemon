@@ -96,6 +96,12 @@ try {
     [$collection] = demanderVisite($reprendre, $cookie);
     verifierReprise($collection['total'] === 1 && $collection['ordinaires'] === 1,
         'La reprise retrouve le Pokémon ordinaire');
+
+    // On confirme à nouveau le même compagnon après avoir découvert un Pokémon.
+    [$deuxiemeChoix] = demanderVisite($choix, $cookie, 200, $noir);
+    verifierReprise($deuxiemeChoix['total'] === 1 && $deuxiemeChoix['ordinaires'] === 1,
+        'Confirmer deux fois le même compagnon conserve les compteurs');
+
     [$autreCollection] = demanderVisite($reprendre, $autreCookie);
     verifierReprise($autreCollection['total'] === 0, 'Deux visites Noir gardent des collections séparées');
 

@@ -95,8 +95,15 @@ final class ApiVisite
         return $depot->transaction(function () use ($depot, $idCompagnon) {
             // On verrouille la visite pendant le choix pour gérer un éventuel double clic.
             $visite = Navigateur::visiteActive($depot, true);
+            $premierChoix = $visite->compagnon === null;
             $visite->choisir($idCompagnon);
-            $depot->sauvegarder($visite);
+
+            if ($premierChoix) {
+                $depot->sauvegarder($visite);
+            } else {
+                // Si le joueur confirme à nouveau, on retrouve ses découvertes pour afficher les bons compteurs.
+                new Parcours($depot, $visite);
+            }
 
             return $visite->presente();
         });
