@@ -496,3 +496,17 @@ body {
     transform: none;
   }
 }
+
+/* Le bouton apparaît seulement si le navigateur a une visite à reprendre. */
+.resume-button[hidden] {
+  display: none;
+}
+
+.resume-button {
+  cursor: pointer;
+  border: 0;
+}
+
+.carte-compagnon[aria-pressed="true"] {
+  outline: 3px solid #24574b;
+}
