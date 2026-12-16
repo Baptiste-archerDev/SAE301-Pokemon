@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="assets/css/fondations.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/exploration.css">
+    <script defer src="assets/js/commun.js"></script>
+    <script defer src="assets/js/api.js"></script>
     <script defer src="assets/js/visite.js"></script>
 
 </head>
@@ -130,6 +132,16 @@
 
         </section>
 
+        <!-- =====================================
+     CONSENTEMENT AUX COOKIES
+     Responsable : Alpha
+====================================== -->
+<aside id="consentement" aria-label="Consentement aux cookies" hidden>
+  <p>Ce site utilise des cookies pour enregistrer ta progression sur PokéSafari.</p>
+  <button type="button" id="accepter-cookies">Accepter</button>
+  <button type="button" id="refuser-cookies">Refuser</button>
+</aside>
+
 
         <!-- =====================================
              ÉCRAN 2 : SÉLECTION
@@ -137,20 +149,36 @@
              Carte : A2a / A2b
         ====================================== -->
 
-        <section id="selection" hidden>
+        <section id="selection" hidden aria-label="Choix du compagnon">
 
-            <!--
-                Zone réservée à la sélection du compagnon.
+            <div class="selection-contenu">
+                <h2>Choisis ton compagnon</h2>
+                <p id="version-choisie"></p>
 
-                Les trois compagnons seront présentés ici.
-                Le choix sera relié à la visite et à la progression.
+                <div id="liste-compagnons" class="liste-compagnons">
+                    <button type="button" class="carte-compagnon" data-compagnon="vipelierre">
+                        <span class="nom-compagnon">Vipélierre</span>
+                        <span class="type-compagnon">Plante</span>
+                    </button>
 
-                Les interactions seront ajoutées dans commun.js
-                et visite.js selon le guide.
-            -->
+                    <button type="button" class="carte-compagnon" data-compagnon="gruikui">
+                        <span class="nom-compagnon">Gruikui</span>
+                        <span class="type-compagnon">Feu</span>
+                    </button>
+
+                    <button type="button" class="carte-compagnon" data-compagnon="moustillon">
+                        <span class="nom-compagnon">Moustillon</span>
+                        <span class="type-compagnon">Eau</span>
+                    </button>
+                </div>
+
+                <div class="selection-actions">
+                    <button type="button" id="retour-accueil">Retour</button>
+                    <button type="button" id="confirmer-compagnon" disabled>Commencer l'aventure</button>
+                </div>
+            </div>
 
         </section>
-
 
         <!-- =====================================
              ÉCRAN 3 : EXPLORATION
