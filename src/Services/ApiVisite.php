@@ -8,14 +8,24 @@ final class ApiVisite
     public static function demarrer(): void
     {
         Http::repondre(function () {
-            Http::methode(['POST']);
+            // À l'accueil, on indique seulement si le bouton de reprise doit apparaître.
+            if (Http::methode(['GET', 'POST']) === 'GET') {
+                return ['reprise' => Navigateur::sauvegarde() !== null];
+            }
+
             $donnees = Http::donnees();
-            $action = Saisie::choix($donnees['action'] ?? null, ['nouvelle', 'confirmer']);
+            $action = Saisie::choix($donnees['action'] ?? null, ['nouvelle', 'reprendre', 'confirmer']);
             $depot = new DepotVisites(ConnexionBDD::instance()->connexion());
 
             if ($action === 'nouvelle') {
                 $mode = Saisie::mode($donnees['mode'] ?? null);
-                return self::nouvelle($depot, $mode);
+                // Seule la valeur booléenne true autorise la sauvegarde.
+                $memoriser = ($donnees['memoriser'] ?? false) === true;
+                return self::nouvelle($depot, $mode, $memoriser);
+            }
+
+            if ($action === 'reprendre') {
+                return self::reprendre($depot);
             }
 
             $idCompagnon = Saisie::entier($donnees['compagnon_id'] ?? null);
@@ -23,14 +33,15 @@ final class ApiVisite
         });
     }
 
-    private static function nouvelle(DepotVisites $depot, ModeJeu $mode): array
+    private static function nouvelle(DepotVisites $depot, ModeJeu $mode, bool $memoriser): array
     {
-        // Chaque nouvelle partie reçoit un jeton différent, même pour la même version.
-        $jeton = bin2hex(random_bytes(32));
+        // Le secret reste dans le cookie. L'onglet reçoit seulement le jeton dérivé.
+        $secret = bin2hex(random_bytes(32));
+        $jeton = hash('sha256', $secret);
         $empreinte = hash('sha256', $jeton);
 
         // Si le tirage échoue, la transaction annule aussi la création de la visite.
-        return $depot->transaction(function () use ($depot, $mode, $empreinte, $jeton) {
+        $resultat = $depot->transaction(function () use ($depot, $mode, $empreinte, $jeton) {
             $id = $depot->creer($empreinte, $mode);
             $visite = $depot->trouver($id, $empreinte, true);
             if ($visite === null) {
@@ -44,6 +55,36 @@ final class ApiVisite
             // L'onglet garde ces deux valeurs pour confirmer le choix.
             return ['id_visite' => $id, 'jeton' => $jeton] + $visite->presente();
         });
+
+        // On remplace la sauvegarde seulement après la réussite de la transaction.
+        if ($memoriser) {
+            Navigateur::retenir($resultat['id_visite'], $secret);
+        } else {
+            Navigateur::retenir(null, null);
+        }
+
+        return $resultat;
+    }
+
+    // Cette méthode est appelée après le clic sur « Reprendre la progression ».
+    private static function reprendre(DepotVisites $depot): array
+    {
+        $sauvegarde = Navigateur::sauvegarde();
+        if ($sauvegarde === null) {
+            throw new ErreurSite('Aucune visite enregistrée. Choisis une version.', 401);
+        }
+
+        // On recalcule le jeton pour vérifier son empreinte avec le numéro de visite.
+        $jeton = hash('sha256', $sauvegarde['secret']);
+        $visite = $depot->trouver($sauvegarde['id_visite'], hash('sha256', $jeton));
+        if ($visite === null) {
+            Navigateur::retenir(null, null);
+            throw new ErreurSite('Cette visite est introuvable. Choisis une version.', 401);
+        }
+
+        // On conserve le compagnon et son tirage sans relancer le hasard.
+        Navigateur::retenir($visite->id, $sauvegarde['secret']);
+        return ['id_visite' => $visite->id, 'jeton' => $jeton] + $visite->presente();
     }
 
     private static function confirmer(DepotVisites $depot, int $idCompagnon): array
