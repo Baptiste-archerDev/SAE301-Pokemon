@@ -20,6 +20,8 @@
 
     <link rel="stylesheet" href="assets/css/fondations.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/exploration.css">
+    <script defer src="assets/js/visite.js"></script>
 
 </head>
 
@@ -156,6 +158,26 @@
         ====================================== -->
 
         <section id="exploration" hidden>
+            <div id="carte" class="carte">
+              <div
+                id="plan"
+                class="plan"
+                role="group"
+                aria-label="Repères sur la carte d’Unys"
+              >
+                <img
+                  src="assets/images/interface/unys.webp"
+                  srcset="assets/images/interface/unys-petit.webp 720w, assets/images/interface/unys.webp 1200w"
+                  sizes="(max-width: 1200px) 106vw, 1270px"
+                  alt="Carte illustrée de la région d’Unys"
+                />
+              </div>
+              <div class="parchemin">
+                <h1><small>Carte de la région</small>Unys</h1>
+                <nav id="destinations" aria-label="Destinations"></nav>
+                <p id="avancement"></p>
+              </div>
+            </div>
 
             <!--
                 Zone principale de l'exploration.
@@ -184,6 +206,14 @@
 
     </div>
 
+    <template id="modele-repere">
+      <button type="button" class="repere"></button>
+    </template>
+    <template id="modele-destination">
+      <button type="button" class="destination">
+        <span></span><small></small>
+      </button>
+    </template>
 </body>
 
 </html>
