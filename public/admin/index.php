@@ -28,7 +28,8 @@ try {
 
 try {
     $depot = new DepotContenus(ConnexionBDD::instance()->connexion());
-    $catalogue = $depot->catalogue();
+    // On protège les caractères spéciaux avant de placer les données dans la page.
+    $json = json_encode($depot->catalogue(), JSON_HEX_TAG | JSON_THROW_ON_ERROR);
 } catch (Throwable $e) {
     http_response_code(503);
     exit('Catalogue indisponible.');
@@ -41,6 +42,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Gestion du catalogue · PokéSafari</title>
     <link rel="stylesheet" href="/assets/css/admin.css">
+    <script defer src="/assets/js/admin.js"></script>
 </head>
 <body>
 <header>
@@ -50,20 +52,7 @@ try {
         <button>Se déconnecter</button>
     </form>
 </header>
-<main>
-    <h1>Catalogue</h1>
-    <div class="colonnes">
-        <?php foreach (['lieux' => 'Lieux', 'fiches' => 'Pokémon'] as $groupe => $titre): ?>
-            <section>
-                <h2><?= $titre ?></h2>
-                <ul>
-                    <?php foreach ($catalogue[$groupe] as $ligne): ?>
-                        <li><?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            </section>
-        <?php endforeach; ?>
-    </div>
-</main>
+<main><h1>Catalogue</h1><div id="gestion"></div></main>
+<script type="application/json" id="catalogue"><?= $json ?></script>
 </body>
 </html>
