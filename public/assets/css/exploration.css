@@ -1,0 +1,62 @@
+/* Cadre commun aux coordonnées des boutons et à l’image. */
+.carte { position: relative; container-type: inline-size; }
+/* Le format 3:2 reste stable quand la fenêtre change de largeur. */
+.plan { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+/* Recadrage identique à la référence, centré sur les coordonnées SQL. */
+.plan img { max-width: none; display: block; width: 105.82%; height: 100%; margin-left: -2.91%; }
+.nuit .plan img { filter: brightness(.58) saturate(.85) hue-rotate(15deg); }
+.repere, .destination {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+.repere {
+    position: absolute;
+    /* Centrer le bouton sur le point et non sur son coin supérieur gauche. */
+    transform: translate(-50%, -50%);
+    width: max(40px, 7.64%);
+    aspect-ratio: 110 / 127;
+    background: url(../images/interface/repere.svg) center / contain no-repeat;
+}
+.repere.verrouille {
+    background-image: url(../images/interface/cadenas.webp);
+    background-size: max(28px, 50%);
+}
+.parchemin {
+    box-sizing: border-box;
+    position: absolute;
+    top: 8%;
+    left: 5%;
+    width: 29%;
+    padding: 3.2% 2.4%;
+    background: url(../images/interface/parchemin.svg) center / 100% 100% no-repeat;
+    color: #38281a;
+    font-size: 1.4cqw;
+}
+.parchemin h1 { margin: 0 0 .4em; font-size: 2em; }
+.parchemin h1 small { display: block; font-size: .45em; text-transform: uppercase; }
+.destination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: max(44px, 3.8cqw);
+    text-align: left;
+}
+.destination small.vu {
+    padding: .3em .6em .3em 1.6em;
+    background: url(../images/interface/coche.svg) .35em center / 1em no-repeat,
+                url(../images/interface/vu.svg) center / 100% 100% no-repeat;
+}
+.destination:hover, .destination:focus-visible { color: #96251a; text-decoration: underline; }
+.carte button:focus-visible { outline: 3px solid #163b81; box-shadow: 0 0 0 5px white; }
+.repere:hover, .repere:focus-visible { filter: drop-shadow(0 0 5px white); }
+#avancement { margin: .75em 0 0; font-size: .9em; }
+/* Sur petit écran, la liste passe sous la carte pour libérer les repères. */
+@container (max-width: 900px) {
+    .parchemin { position: static; width: min(100%, 430px); margin: 0 auto; padding: 36px 32px; font-size: 16px; }
+    .destination { min-height: 46px; }
+}

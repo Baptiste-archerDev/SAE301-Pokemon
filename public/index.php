@@ -17,34 +17,10 @@ $titrePage = 'PokéSafari';
     <link rel="preload" href="assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/fenetres.css">
     <script type="module" src="assets/js/pokedex.js"></script>
-    <link rel="stylesheet" href="assets/css/scene.css">
-    <script type="module" src="assets/js/scene.js"></script>
 </head>
 <body>
     <main id="exploration">
         <h1 class="lecteur"><?= htmlspecialchars($titrePage, ENT_QUOTES, 'UTF-8') ?></h1>
-
-        <p id="etat-scene" role="status"></p>
-        <section id="scene" class="scene" hidden aria-labelledby="nom-lieu">
-            <div class="paysage">
-                <img id="decor" alt="">
-                <button type="button" id="rencontre" class="rencontre"></button>
-                <button type="button" id="retour-carte">← Carte</button>
-            </div>
-            <div class="informations">
-                <h2 id="nom-lieu"></h2>
-                <button type="button" id="deplier" aria-controls="description" aria-expanded="false">Voir la description</button>
-                <p id="description" hidden></p>
-                <div id="guide-scene" hidden>
-                    <img id="portrait-guide" alt="" hidden>
-                    <div>
-                        <strong id="nom-guide"></strong>
-                        <p id="replique" aria-live="polite"></p>
-                        <button type="button" id="dialogue" aria-controls="replique" hidden></button>
-                    </div>
-                </div>
-            </div>
-        </section>
 
         <button class="ouvrir-pokedex" id="ouvrir-pokedex" aria-controls="pokedex" aria-expanded="false">
             <span class="lecteur">Ouvrir le Pokédex</span>
