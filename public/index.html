@@ -2,10 +2,6 @@
 <html lang="fr">
 
 <head>
-    <!-- =====================================
-         CONFIGURATION GÉNÉRALE
-    ====================================== -->
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -14,10 +10,6 @@
     <meta name="description"
         content="PokéSafari : explorez la région d'Unys, découvrez des Pokémon et construisez votre collection.">
 
-    <!-- =====================================
-         FEUILLES DE STYLE
-    ====================================== -->
-
     <link rel="stylesheet" href="assets/css/fondations.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/exploration.css">
@@ -25,23 +17,13 @@
 
     <link rel="stylesheet" href="assets/css/scene.css">
     <script type="module" src="assets/js/scene.js"></script>
+    <link rel="stylesheet" href="assets/css/fenetres.css">
+    <script type="module" src="assets/js/pokedex.js"></script>
 </head>
 
 <body>
 
-    <!-- =====================================
-         APPLICATION PRINCIPALE
-         Responsable : Alpha
-    ====================================== -->
-
-    <div id="application">
-
-
-        <!-- =====================================
-             ÉCRAN 1 : ACCUEIL
-             Responsable : Alpha
-             Carte : A1a / A1b
-        ====================================== -->
+    <main id="application">
 
         <section id="accueil" aria-label="Accueil PokéSafari">
 
@@ -49,59 +31,45 @@
 
             <div class="version version-blanche">
 
-                <a href="#selection" class="version-link">
+                <a href="#selection" class="version-link" data-mode="Blanc">
 
                     <div class="version-content">
 
                         <p class="pokemon-name">RESHIRAM</p>
 
-                        <h1>Version Blanche</h1>
+                        <h1>Version Blanc</h1>
 
                         <div class="separator"></div>
 
                     </div>
 
-                    <div class="pokemon-image">
-
-                        <img
-                            src="assets/animation/reshiram.gif"
-                            alt="Reshiram, Pokémon légendaire de la version Blanche">
-
-                    </div>
+                    <div class="pokemon-image" aria-hidden="true"></div>
 
                 </a>
 
             </div>
-
 
             <!-- VERSION NOIRE : ZEKROM -->
 
             <div class="version version-noire">
 
-                <a href="#selection" class="version-link">
+                <a href="#selection" class="version-link" data-mode="Noir">
 
                     <div class="version-content">
 
                         <p class="pokemon-name">ZEKROM</p>
 
-                        <h2>Version Noire</h2>
+                        <h2>Version Noir</h2>
 
                         <div class="separator"></div>
 
                     </div>
 
-                    <div class="pokemon-image">
-
-                        <img
-                            src="assets/animation/zekrom.gif"
-                            alt="Zekrom, Pokémon légendaire de la version Noire">
-
-                    </div>
+                    <div class="pokemon-image" aria-hidden="true"></div>
 
                 </a>
 
             </div>
-
 
             <!-- BLOC CENTRAL POKÉSAFARI -->
 
@@ -110,15 +78,14 @@
                 <div class="logo-container">
 
                     <img
-                        src="assets/logo/logo.svg"
-                        alt="Logo PokéSafari">
+                        src="assets/images/interface/logo.webp"
+                        alt="PokéSafari">
 
                 </div>
 
                 <p>Choisis ta version</p>
 
             </div>
-
 
             <!-- REPRISE DE PROGRESSION -->
 
@@ -132,32 +99,11 @@
 
         </section>
 
-
-        <!-- =====================================
-             ÉCRAN 2 : SÉLECTION
-             Responsable : Alpha
-             Carte : A2a / A2b
-        ====================================== -->
-
         <section id="selection" hidden>
 
-            <!--
-                Zone réservée à la sélection du compagnon.
-
-                Les trois compagnons seront présentés ici.
-                Le choix sera relié à la visite et à la progression.
-
-                Les interactions seront ajoutées dans commun.js
-                et visite.js selon le guide.
-            -->
+            <!-- Le choix du compagnon sera ajouté ici. -->
 
         </section>
-
-
-        <!-- =====================================
-             ÉCRAN 3 : EXPLORATION
-             Responsable : Alpha / Tom / Baptiste
-        ====================================== -->
 
         <section id="exploration" hidden>
             <p id="etat-scene" role="status"></p>
@@ -203,32 +149,49 @@
               </div>
             </div>
 
-            <!--
-                Zone principale de l'exploration.
+            <!-- Le Pokédex reste disponible sur la carte et dans les scènes. -->
+            <button class="ouvrir-pokedex" id="ouvrir-pokedex" aria-controls="pokedex" aria-expanded="false">
+                <span class="lecteur">Ouvrir le Pokédex</span>
+            </button>
 
-                Tom :
-                - Carte
-                - Destinations
-                - Lieux
-                - Rencontres
-                - Découvertes
-                - Grotte
+            <aside class="pokedex" id="pokedex" aria-labelledby="titre-pokedex" hidden>
+                <header>
+                    <h2 id="titre-pokedex" data-majuscules>Pokédex</h2>
+                    <output id="compteur"></output>
+                </header>
+                <div class="feuillet">
+                    <form role="search" id="recherche">
+                        <label class="barre papier">
+                            <span class="lecteur">Nom ou numéro du Pokémon</span>
+                            <input type="search" name="q" placeholder="Rechercher…" maxlength="100" autocomplete="off">
+                        </label>
+                        <div class="filtres">
+                            <button class="papier type" type="button" aria-expanded="false" aria-controls="liste-types" id="filtrer">Tous les types</button>
+                            <div class="papier" id="liste-types" role="group" aria-label="Filtre par type" hidden></div>
+                        </div>
+                    </form>
+                    <p id="resultats" role="status" hidden></p>
+                    <ul id="collection"></ul>
+                </div>
+                <footer>
+                    <div id="pagination" hidden>
+                        <button class="papier" id="avant" aria-label="Page précédente"><span aria-hidden="true">‹</span></button>
+                        <span id="numero-page"></span>
+                        <button class="papier" id="apres" aria-label="Page suivante"><span aria-hidden="true">›</span></button>
+                    </div>
+                    <button class="papier replier" id="replier">Replier</button>
+                </footer>
+            </aside>
 
-                Baptiste :
-                - Pokédex
-                - Fiches Pokémon
-                - Collection
-                - Journal
-                - Signalements
-
-                Les identifiants et les modèles nécessaires
-                seront ajoutés selon les cartes Trello.
-            -->
+            <dialog id="fiche" aria-labelledby="nom-pokemon">
+                <button class="papier retour-lieu" id="fermer-fiche">Revenir au lieu</button>
+                <img alt="" class="portrait sprite" width="320" height="320">
+                <div class="details-fiche"></div>
+            </dialog>
 
         </section>
 
-
-    </div>
+    </main>
 
     <template id="modele-repere">
       <button type="button" class="repere"></button>
@@ -237,6 +200,26 @@
       <button type="button" class="destination">
         <span></span><small></small>
       </button>
+    </template>
+    <template id="modele-fiche">
+        <article class="papier">
+            <img alt="" class="miniature sprite" width="182" height="182">
+            <div class="identite">
+                <p class="etiquette"></p>
+                <h2 id="nom-pokemon"></h2>
+                <p class="texte-fiche"></p>
+            </div>
+            <div class="ajout">
+                <button class="papier ajouter">Ajouter au Pokédex</button>
+                <p class="erreur" role="alert"></p>
+            </div>
+        </article>
+    </template>
+    <template id="modele-case">
+        <li><button type="button"><img class="sprite" loading="lazy" alt="" width="99" height="99"><span></span></button></li>
+    </template>
+    <template id="modele-inconnu">
+        <li class="inconnu"><span aria-hidden="true">?</span>Pas encore<br>rencontré</li>
     </template>
 </body>
 
