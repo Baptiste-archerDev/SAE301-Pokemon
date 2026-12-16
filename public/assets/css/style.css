@@ -1,64 +1,23 @@
-/* ==========================================================================
-   STYLES D'ACCUEIL — PokéSafari (Étape A1b)
-   Responsable : Alpha
-   Maquette : « Accueil · Variante — Face-à-face d'Unys »
-
-   Rôle : habiller #accueil
-   - Version Blanc (Reshiram) à gauche, sur fond sombre
-   - Version Noir (Zekrom) à droite, sur fond crème
-   - carte centrale (logo.svg + « Choisis ta version »)
-   - lien « Reprendre la progression » en bas à droite
-
-   Règles de la carte A1b :
-   - ce fichier se charge APRÈS fondations.css (il ne dépend d'aucune de ses variables)
-   - police locale : public/assets/fonts/ (aucun appel à un site externe)
-   - testé au clavier (Tab) et à 320 px de large
-   - ne référence que des fichiers déjà présents (voir la liste en bas du fichier)
-   ========================================================================== */
-
-
-/* --- 1. Police locale ------------------------------------------------------
-   Pixelify Sans (licence OFL, voir assets/fonts/OFL-Pixelify-Sans.txt).
-   Si votre dépôt contient déjà la police de la maquette, remplacez seulement
-   les deux chemins src ci-dessous par ceux des fichiers existants. */
-
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/pixelify-sans-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Pixelify Sans";
-  src: url("../fonts/pixelify-sans-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-
-/* --- 2. Palette et réglages de l'accueil (relevés sur la maquette) --------- */
-
-#application {
-  --accueil-sombre: #283638;        /* fond de la Version Blanc (Reshiram) */
-  --accueil-creme: #f7eddc;         /* fond de la Version Noir (Zekrom) */
-  --accueil-titre-clair: #fff4d9;   /* titre sur fond sombre */
+/* La police locale est déclarée dans fenetres.css. */
+#accueil {
+  --accueil-sombre: var(--accueil-bandes-diagonales);        /* fond de la Version Blanc (Reshiram) */
+  --accueil-creme: var(--papier-page);         /* fond de la Version Noir (Zekrom) */
+  --accueil-titre-clair: var(--papier-creme);   /* titre sur fond sombre */
   --accueil-etiquette-claire: #e9d6b8;
   --accueil-trait-clair: #b89670;   /* soulignement sur fond sombre */
-  --accueil-titre-sombre: #322115;  /* titre sur fond crème */
-  --accueil-etiquette-rouge: #962924;
+  --accueil-titre-sombre: var(--texte-encre);  /* titre sur fond crème */
+  --accueil-etiquette-rouge: var(--pokedex-coque);
   --accueil-trait-sombre: #bfa17e;  /* soulignement sur fond crème */
   --accueil-bordure: #472f1f;       /* contour de la carte centrale */
   --accueil-or-clair: #ffe6ac;
   --accueil-or: #f7cb7b;
   --accueil-focus: #ffcf4a;         /* anneau de focus clavier */
 
-  --accueil-police: "Pixelify Sans", "Courier New", ui-monospace, monospace;
+  --accueil-police: var(--police-jeu);
   --accueil-marge: clamp(1rem, 2.7vw, 2.5rem);
 
   font-family: var(--accueil-police);
+  font-synthesis: none;
 }
 
 html,
@@ -112,7 +71,7 @@ body {
   position: relative;
   z-index: 3;
   width: min(100% - 2rem, 22rem);
-  margin: 1rem auto;
+  margin: .5rem auto;
   padding: 0.9rem 1rem 1rem;
   text-align: center;
   color: var(--accueil-titre-sombre);
@@ -131,19 +90,20 @@ body {
 }
 
 .logo-container {
-  max-width: 12rem;
+  max-width: 10rem;
   margin: 0 auto 0.45rem;
 }
 
 .logo-container img {
   width: 100%;
   height: auto;
+  margin-block: -8%;
 }
 
 .version-selector p {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: clamp(.65rem, 3vw, .95rem);
+  font-weight: 400;
   letter-spacing: 0.04em;
 }
 
@@ -152,7 +112,7 @@ body {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 18rem;
+  min-height: 12rem;
   display: flex;
 }
 
@@ -188,7 +148,7 @@ body {
 .pokemon-name {
   margin: 0 0 0.35rem;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.12em;
 }
 
@@ -204,8 +164,8 @@ body {
 .version h2 {
   margin: 0;
   font-family: var(--accueil-police);
-  font-size: clamp(1.25rem, 6.4vw, 1.9rem);
-  font-weight: 700;
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-weight: 400;
   line-height: 1.15;
   letter-spacing: 0.03em;
 }
@@ -236,7 +196,7 @@ body {
   bottom: 0;
   z-index: 1;
   width: 62%;
-  height: 62%;
+  height: min(72%, calc(100% - 5rem));
 }
 
 .version-blanche .pokemon-image {
@@ -247,19 +207,44 @@ body {
   right: 0;
 }
 
-.pokemon-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 0.2s steps(3);
+/* Chaque bande regroupe les poses du même Pokémon. */
+.pokemon-image {
+  container-type: size;
+  pointer-events: none;
 }
 
-.version-blanche .pokemon-image img {
-  object-position: left bottom;
+.pokemon-image::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: min(100cqw, 104.61cqh);
+  aspect-ratio: 204 / 195;
+  background-size: calc(var(--poses) * 100%) 100%;
+  image-rendering: pixelated;
+  transition: transform .2s steps(3);
 }
 
-.version-noire .pokemon-image img {
-  object-position: right bottom;
+.version-blanche .pokemon-image::before {
+  --poses: 15;
+  left: 0;
+  background-image: url("../images/animations/accueil-reshiram.webp");
+}
+
+.version-noire .pokemon-image::before {
+  --poses: 14;
+  right: 0;
+  background-image: url("../images/animations/accueil-zekrom.webp");
+}
+
+/* Pour passer de la première pose à la dernière, on avance de 14 cases sur une bande de 15. */
+@media (prefers-reduced-motion: no-preference) {
+  .version-link:is(:hover, :focus-visible) .pokemon-image::before {
+    animation: poses 1.4s steps(calc(var(--poses) - 1)) 2 alternate;
+  }
+}
+
+@keyframes poses {
+  to { background-position: 100% 0; }
 }
 
 /* Reprise de progression : barre en bas sur mobile */
@@ -275,8 +260,9 @@ body {
   color: var(--accueil-titre-clair);
   background: #1a1208;
   font-family: var(--accueil-police);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: clamp(.625rem, 3vw, .95rem);
+  line-height: 1.5;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-decoration: underline;
   text-underline-offset: 0.3em;
@@ -290,8 +276,8 @@ body {
   height: 4px;
 }
 
-.version-link:hover .pokemon-image img,
-.version-link:focus-visible .pokemon-image img {
+.version-link:hover .pokemon-image::before,
+.version-link:focus-visible .pokemon-image::before {
   transform: translateY(-0.5rem);
 }
 
@@ -319,6 +305,7 @@ body {
 @media (min-width: 900px) {
   #accueil {
     display: block;
+    min-height: max(100svh, 520px);
   }
 
   .version {
@@ -433,12 +420,12 @@ body {
   }
 
   .pokemon-name {
-    font-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    font-size: clamp(0.7rem, 1.2vw, 1rem);
   }
 
   .version h1,
   .version h2 {
-    font-size: clamp(1.1rem, 2.7vw, 2.6rem);
+    font-size: clamp(1rem, 1.945vw, 1.75rem);
   }
 
   .separator {
@@ -449,23 +436,25 @@ body {
   .version-blanche .pokemon-image {
     left: 0;
     width: 48%;
-    height: 78%;
+    height: 70%;
+    bottom: 10%;
   }
 
   .version-noire .pokemon-image {
     right: 0;
     width: 52%;
-    height: 82%;
+    height: 70%;
+    bottom: 10%;
   }
 
   /* Carte centrale : en haut, au milieu */
   .version-selector {
     position: absolute;
-    top: clamp(1rem, 4vh, 2.5rem);
+    top: 1.67%;
     left: 50%;
     transform: translateX(-50%);
     order: 0;
-    width: clamp(14rem, 34vw, 24rem);
+    width: min(36vw, 520px);
     margin: 0;
     padding: clamp(0.7rem, 1.4vw, 1.1rem) 1rem clamp(0.8rem, 1.5vw, 1.2rem);
   }
@@ -475,14 +464,14 @@ body {
   }
 
   .version-selector p {
-    font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+    font-size: clamp(.75rem, 1.389vw, 1.25rem);
   }
 
   /* Reprise : en bas à droite, lisible sur l'illustration de Zekrom */
   .resume-button {
     position: absolute;
     right: var(--accueil-marge);
-    bottom: clamp(1rem, 4vh, 2.5rem);
+    bottom: 1%;
     display: inline-flex;
     padding: 0.5rem 0.9rem;
     background: rgba(26, 18, 8, 0.72);
@@ -498,19 +487,12 @@ body {
 /* --- 6. Mouvement réduit --------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .pokemon-image img {
+  .pokemon-image::before {
     transition: none;
   }
 
-  .version-link:hover .pokemon-image img,
-  .version-link:focus-visible .pokemon-image img {
+  .version-link:hover .pokemon-image::before,
+  .version-link:focus-visible .pokemon-image::before {
     transform: none;
   }
 }
-
-
-/* --- 7. Fichiers référencés par cette feuille de style ----------------------
-   assets/fonts/pixelify-sans-latin-400-normal.woff2
-   assets/fonts/pixelify-sans-latin-700-normal.woff2
-   (les images et le logo sont appelés par index.html : assets/animation/reshiram.gif,
-    assets/animation/zekrom.gif et assets/logo/logo.svg) */
