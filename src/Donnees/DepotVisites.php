@@ -90,4 +90,58 @@ class DepotVisites extends Depot
             ]
         );
     }
+
+    // On garde les lieux fermés pour pouvoir relire les anciennes découvertes.
+    public function lieux(): array
+    {
+        $lieux = [];
+        foreach ($this->lignes('SELECT * FROM lieux ORDER BY categorie, id') as $ligne) {
+            $lieux[$ligne['id']] = Lieu::depuisLigne($ligne);
+        }
+        return $lieux;
+    }
+
+    public function parcours(Visite $visite, array $lieux): array
+    {
+        // Le numéro de visite limite les découvertes à cette partie.
+        // Le LEFT JOIN garde aussi les rencontres que le joueur n'a pas encore faites.
+        $lignes = $this->lignes(
+            'SELECT p.*, r.id AS rencontre_id, r.lieu_id, r.moment, r.condition_acces,
+                    r.actif AS proposee, d.id AS decouverte_id, d.decouverte_le
+             FROM rencontres r
+             JOIN pokemons p ON p.id = r.pokemon_id
+             LEFT JOIN decouvertes d ON d.rencontre_id = r.id AND d.visite_id = ?
+             WHERE r.mode = ? AND (r.actif = 1 OR d.id IS NOT NULL)
+             ORDER BY r.lieu_id, r.moment',
+            [$visite->id, $visite->mode->value]
+        );
+
+        $rencontres = [];
+        $decouvertes = [];
+        foreach ($lignes as $ligne) {
+            $pokemon = Pokemon::depuisLigne($ligne);
+            $lieu = $lieux[$ligne['lieu_id']];
+            $rencontre = new Rencontre(
+                (int) $ligne['rencontre_id'],
+                $visite->mode,
+                $ligne['moment'],
+                (int) $ligne['condition_acces'],
+                (bool) $ligne['proposee'],
+                $lieu,
+                $pokemon
+            );
+
+            // Une rencontre retirée reste dans la collection si elle a déjà été faite.
+            if ($rencontre->actif && $lieu->actif && $pokemon->actif) {
+                $rencontres[$rencontre->id] = $rencontre;
+            }
+            if ($ligne['decouverte_id'] !== null) {
+                $date = new DateTime($ligne['decouverte_le'], new DateTimeZone('UTC'));
+                $decouvertes[$pokemon->id] = new Decouverte((int) $ligne['decouverte_id'], $date, $rencontre);
+            }
+        }
+
+        $visite->decouvertes = $decouvertes;
+        return $rencontres;
+    }
 }

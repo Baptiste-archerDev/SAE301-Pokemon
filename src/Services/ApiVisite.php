@@ -82,6 +82,9 @@ final class ApiVisite
             throw new ErreurSite('Cette visite est introuvable. Choisis une version.', 401);
         }
 
+        // On recharge la collection avant de compter les Pokémon de cette visite.
+        new Parcours($depot, $visite);
+
         // On conserve le compagnon et son tirage sans relancer le hasard.
         Navigateur::retenir($visite->id, $sauvegarde['secret']);
         return ['id_visite' => $visite->id, 'jeton' => $jeton] + $visite->presente();

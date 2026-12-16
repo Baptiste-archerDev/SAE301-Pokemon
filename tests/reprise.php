@@ -85,6 +85,20 @@ try {
     verifierReprise($suite['compagnon'] === $confirmation['compagnon'] && $renouvele === $cookie,
         'Le compagnon est conservé après une reprise manuelle');
 
+    // On ajoute une découverte à la première visite pour tester une vraie reprise.
+
+    [$autreNoir, $autreCookie] = demanderVisite(['action' => 'nouvelle', 'mode' => 'Noir', 'memoriser' => true]);
+    $creees[] = $autreNoir;
+    $ajout = $bdd->prepare("INSERT INTO decouvertes (visite_id, rencontre_id, pokemon_id)
+        SELECT ?, id, pokemon_id FROM rencontres
+        WHERE actif = 1 AND mode = 'Noir' AND condition_acces = 0 ORDER BY id LIMIT 1");
+    $ajout->execute([$noir['id_visite']]);
+    [$collection] = demanderVisite($reprendre, $cookie);
+    verifierReprise($collection['total'] === 1 && $collection['ordinaires'] === 1,
+        'La reprise retrouve le Pokémon ordinaire');
+    [$autreCollection] = demanderVisite($reprendre, $autreCookie);
+    verifierReprise($autreCollection['total'] === 0, 'Deux visites Noir gardent des collections séparées');
+
     // On refuse une demande qui présente le bon numéro avec un secret incorrect.
     $fauxCookie = $noir['id_visite'] . '.' . str_repeat('0', 64);
     [, , $effacement] = demanderVisite($reprendre, $fauxCookie, 401);
@@ -102,8 +116,10 @@ try {
     verifierReprise($options === '', 'Aucun cookie sans accord explicite');
 } finally {
     // On retire seulement les parties créées par ce test.
+    $retirer = $bdd->prepare('DELETE FROM decouvertes WHERE visite_id = ?');
     $supprimer = $bdd->prepare('DELETE FROM visites WHERE id = ? AND empreinte_visite = ?');
     foreach ($creees as $partie) {
+        $retirer->execute([$partie['id_visite']]);
         $supprimer->execute([$partie['id_visite'], hash('sha256', $partie['jeton'])]);
     }
 }
