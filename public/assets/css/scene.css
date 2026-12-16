@@ -14,6 +14,19 @@
 .scene .rencontre img { display: block; }
 .scene .rencontre:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 6px white); }
 .scene .informations { padding: 16px; background: #fff3d4; color: #332719; }
+#guide-scene:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #b8781d;
+    overflow-wrap: anywhere;
+}
+#portrait-guide { width: clamp(54px, 9vw, 100px); flex: none; }
+#replique { margin: 4px 0; }
+#dialogue { padding: 8px 0; background: none; color: #7e3020; text-decoration: underline; }
+
 #nom-lieu { margin: 0; font-size: 1.4rem; }
 #deplier { padding: 8px 0; background: none; text-decoration: underline; color: #7e3020; }
 

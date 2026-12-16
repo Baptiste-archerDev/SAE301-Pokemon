@@ -35,6 +35,14 @@ $titrePage = 'PokéSafari';
                 <h2 id="nom-lieu"></h2>
                 <button type="button" id="deplier" aria-controls="description" aria-expanded="false">Voir la description</button>
                 <p id="description" hidden></p>
+                <div id="guide-scene" hidden>
+                    <img id="portrait-guide" alt="" hidden>
+                    <div>
+                        <strong id="nom-guide"></strong>
+                        <p id="replique" aria-live="polite"></p>
+                        <button type="button" id="dialogue" aria-controls="replique" hidden></button>
+                    </div>
+                </div>
             </div>
         </section>
 

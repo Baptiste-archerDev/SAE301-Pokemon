@@ -11,7 +11,30 @@ function reglerDescription(ouverte) {
     element('deplier').textContent = ouverte ? 'Masquer la description' : 'Voir la description';
 }
 
-export async function afficherLieu({ lieu, visite, rencontre }, observer) {
+// Les répliques viennent de la visite, sans recopier les textes du serveur.
+function afficherGuide(compagnon, anecdote, conseil, decouvert) {
+    const guide = element('guide-scene');
+    const bouton = element('dialogue');
+    guide.hidden = !compagnon || (!anecdote && !conseil);
+    if (guide.hidden) return;
+
+    element('nom-guide').textContent = compagnon.nom;
+    const portrait = element('portrait-guide');
+    portrait.hidden = !compagnon.image;
+    portrait.onerror = () => { portrait.hidden = true; };
+    if (compagnon.image) portrait.src = compagnon.image;
+
+    function parler(montrerConseil) {
+        element('replique').textContent = montrerConseil ? conseil : anecdote;
+        bouton.textContent = montrerConseil ? 'Voir l’anecdote' : 'Voir le conseil';
+        bouton.onclick = () => parler(!montrerConseil);
+    }
+
+    bouton.hidden = !anecdote || !conseil || anecdote === conseil;
+    parler(Boolean(conseil && (decouvert || !anecdote)));
+}
+
+export async function afficherLieu({ lieu, visite, rencontre, anecdote, conseil }, observer) {
     // Ignorer les images d'une demande précédente si le lieu change entre-temps.
     const numero = ++demande;
     const depart = document.activeElement;
@@ -49,6 +72,7 @@ export async function afficherLieu({ lieu, visite, rencontre }, observer) {
     element('nom-lieu').textContent = lieu.nom;
     element('description').textContent = lieu.description;
     reglerDescription(false);
+    afficherGuide(visite.compagnon, anecdote, conseil, rencontre.decouvert);
     const carte = element('carte');
     if (carte) carte.hidden = true;
     scene.hidden = false;
