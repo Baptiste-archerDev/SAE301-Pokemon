@@ -2,6 +2,7 @@
 .env
 .env.local
 config.local.php
+/config/local.php
 
 # Dépendances
 node_modules/
