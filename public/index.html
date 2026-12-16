@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <!-- =====================================
+         CONFIGURATION GÉNÉRALE
+    ====================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PokéSafari</title>
+
+    <meta name="description"
+        content="PokéSafari : explorez la région d'Unys, découvrez des Pokémon et construisez votre collection.">
+
+    <!-- =====================================
+         FEUILLES DE STYLE
+    ====================================== -->
+
+    <link rel="stylesheet" href="assets/css/fondations.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/exploration.css">
+    <script defer src="assets/js/visite.js"></script>
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         APPLICATION PRINCIPALE
+         Responsable : Alpha
+    ====================================== -->
+
+    <div id="application">
+
+
+        <!-- =====================================
+             ÉCRAN 1 : ACCUEIL
+             Responsable : Alpha
+             Carte : A1a / A1b
+        ====================================== -->
+
+        <section id="accueil" aria-label="Accueil PokéSafari">
+
+            <!-- VERSION BLANCHE : RESHIRAM -->
+
+            <div class="version version-blanche">
+
+                <a href="#selection" class="version-link">
+
+                    <div class="version-content">
+
+                        <p class="pokemon-name">RESHIRAM</p>
+
+                        <h1>Version Blanche</h1>
+
+                        <div class="separator"></div>
+
+                    </div>
+
+                    <div class="pokemon-image">
+
+                        <img
+                            src="assets/animation/reshiram.gif"
+                            alt="Reshiram, Pokémon légendaire de la version Blanche">
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- VERSION NOIRE : ZEKROM -->
+
+            <div class="version version-noire">
+
+                <a href="#selection" class="version-link">
+
+                    <div class="version-content">
+
+                        <p class="pokemon-name">ZEKROM</p>
+
+                        <h2>Version Noire</h2>
+
+                        <div class="separator"></div>
+
+                    </div>
+
+                    <div class="pokemon-image">
+
+                        <img
+                            src="assets/animation/zekrom.gif"
+                            alt="Zekrom, Pokémon légendaire de la version Noire">
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <!-- BLOC CENTRAL POKÉSAFARI -->
+
+            <div class="version-selector">
+
+                <div class="logo-container">
+
+                    <img
+                        src="assets/logo/logo.svg"
+                        alt="Logo PokéSafari">
+
+                </div>
+
+                <p>Choisis ta version</p>
+
+            </div>
+
+
+            <!-- REPRISE DE PROGRESSION -->
+
+            <a href="#selection" class="resume-button">
+
+                Reprendre la progression
+
+                <span aria-hidden="true"></span>
+
+            </a>
+
+        </section>
+
+
+        <!-- =====================================
+             ÉCRAN 2 : SÉLECTION
+             Responsable : Alpha
+             Carte : A2a / A2b
+        ====================================== -->
+
+        <section id="selection" hidden>
+
+            <!--
+                Zone réservée à la sélection du compagnon.
+
+                Les trois compagnons seront présentés ici.
+                Le choix sera relié à la visite et à la progression.
+
+                Les interactions seront ajoutées dans commun.js
+                et visite.js selon le guide.
+            -->
+
+        </section>
+
+
+        <!-- =====================================
+             ÉCRAN 3 : EXPLORATION
+             Responsable : Alpha / Tom / Baptiste
+        ====================================== -->
+
+        <section id="exploration" hidden>
+            <div id="carte" class="carte">
+              <div
+                id="plan"
+                class="plan"
+                role="group"
+                aria-label="Repères sur la carte d’Unys"
+              >
+                <img
+                  src="assets/images/interface/unys.webp"
+                  srcset="assets/images/interface/unys-petit.webp 720w, assets/images/interface/unys.webp 1200w"
+                  sizes="(max-width: 1200px) 106vw, 1270px"
+                  alt="Carte illustrée de la région d’Unys"
+                />
+              </div>
+              <div class="parchemin">
+                <h1><small>Carte de la région</small>Unys</h1>
+                <nav id="destinations" aria-label="Destinations"></nav>
+                <p id="avancement"></p>
+              </div>
+            </div>
+
+            <!--
+                Zone principale de l'exploration.
+
+                Tom :
+                - Carte
+                - Destinations
+                - Lieux
+                - Rencontres
+                - Découvertes
+                - Grotte
+
+                Baptiste :
+                - Pokédex
+                - Fiches Pokémon
+                - Collection
+                - Journal
+                - Signalements
+
+                Les identifiants et les modèles nécessaires
+                seront ajoutés selon les cartes Trello.
+            -->
+
+        </section>
+
+
+    </div>
+
+    <template id="modele-repere">
+      <button type="button" class="repere"></button>
+    </template>
+    <template id="modele-destination">
+      <button type="button" class="destination">
+        <span></span><small></small>
+      </button>
+    </template>
+</body>
+
+</html>
