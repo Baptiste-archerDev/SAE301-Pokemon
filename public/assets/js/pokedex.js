@@ -78,6 +78,7 @@ function exemplesDemandes() {
 export function ouvrirFicheLocale(pokemon) {
     const article = modele('fiche');
     const ajouter = trouver('.ajouter', article);
+    for (const element of tous('[data-majuscules]', article)) ecrireEnMajuscules(element);
     fermerFiche.textContent = 'Au Pokédex';
     trouver('.miniature', article).src = pokemon.image;
     trouver('.portrait', ficheDialog).src = pokemon.image;
@@ -85,7 +86,8 @@ export function ouvrirFicheLocale(pokemon) {
     trouver('h2', article).textContent = pokemon.nom;
     trouver('.texte-fiche', article).textContent = pokemon.description;
     // Ouverte depuis le Pokédex : la fiche est forcément déjà découverte
-    ajouter.textContent = 'Déjà découvert';
+    trouver('.icone', ajouter).src = 'assets/images/interface/decouvert.webp';
+    ecrireEnMajuscules(trouver('[data-majuscules]', ajouter), 'Déjà découvert');
     ajouter.classList.add('valide');
     ajouter.disabled = true;
     trouver('.details-fiche', ficheDialog).replaceChildren(article);
