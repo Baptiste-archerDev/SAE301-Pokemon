@@ -297,3 +297,5 @@
 @media (max-width: 380px) and (orientation: portrait) {
     .bulle:has(#suite-carte:not([hidden])) .parole { padding: 10px 19px 6px 9px; font-size: 8px; }
 }
+#portrait-carte { image-rendering: pixelated; }
+#nom-guide-carte { font-size: clamp(10px, .833vw, 18px); padding: .35em .72em; }

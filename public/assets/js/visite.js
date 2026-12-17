@@ -81,7 +81,8 @@ function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
     const vus = ordinaires.filter(lieuDecouvert).length;
     $('#avancement').textContent = vus + '/' + ordinaires.length + (vus === 1 ? ' lieu découvert' : ' lieux découverts');
     $('#nom-guide-carte').textContent = visite.compagnon.nom;
-    $('#portrait-carte').src = visite.compagnon.image;
+    $('#portrait-carte').hidden = false;
+    animerDansLieu($('#portrait-carte'), visite.compagnon.image);
     $('#conseil-carte').textContent = conseil;
 }
 
@@ -486,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-import { activerAnimations } from './animations.js';
+import { activerAnimations, animerDansLieu } from './animations.js';
 
 
   activerAnimations();
