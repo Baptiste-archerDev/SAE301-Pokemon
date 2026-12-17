@@ -81,6 +81,9 @@ try {
 
         lireApi('moment.php', $acces, 403, 'POST', ['moment' => 'Nuit']);
 
+        // Même avec un jeton valide, on ne peut rien ajouter avant de choisir son compagnon.
+        lireApi('decouvertes.php', $acces, 403, 'POST', ['lieu_id' => 1, 'rencontre_id' => 1]);
+
         // Le premier compagnon est shiny uniquement dans notre partie Blanc.
         $visite = $depot->trouver($id, $empreinte);
         $shiny = $mode === ModeJeu::Blanc;
@@ -154,6 +157,16 @@ try {
     // Une rencontre ne peut pas être ajoutée depuis un autre lieu ou une autre version.
     $jour = lireApi('lieu.php?id=1', $noir)['rencontre']['id'];
     $essai = ['lieu_id' => 1, 'rencontre_id' => $jour];
+    // Mélanger les accès de deux onglets ne doit modifier aucune des deux visites.
+    $melange = ['id' => $noir['id'], 'jeton' => $blanc['jeton']];
+    lireApi('moment.php', $melange, 401, 'POST', ['moment' => 'Nuit']);
+    lireApi('decouvertes.php', $melange, 401, 'POST', $essai);
+    foreach ($parties as $partie) {
+        $etat = lireApi('carte.php', $partie)['visite'];
+        verifierParcours($etat['moment'] === 'Jour' && $etat['total'] === 0,
+            'La visite reste intacte après un refus en version ' . $etat['mode']);
+    }
+
     lireApi('decouvertes.php', $noir, 405);
     lireApi('decouvertes.php', [], 401, 'POST', $essai);
     lireApi('decouvertes.php', $noir, 422, 'POST', ['lieu_id' => 1]);
