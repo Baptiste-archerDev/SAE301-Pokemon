@@ -62,7 +62,9 @@ function iconeType(type) {
 export function ouvrirFiche(pokemon, scene = null, actualiser = null) {
     const article = modele('fiche');
     const ajouter = $('.ajouter', article);
-    ficheDialog.classList.toggle('depuis-scene', Boolean(scene));
+    // Le décor dépend de l'écran visible, le retour dépend du bouton utilisé.
+    ficheDialog.classList.toggle('depuis-scene', !$('#scene').hidden);
+    replierPokedex(false);
     fermerFiche.textContent = scene ? 'Revenir au lieu' : 'Au Pokédex';
     if (scene) declencheur = $('#rencontre');
     $('.miniature', article).src = pokemon.image;
@@ -108,13 +110,23 @@ export function ouvrirFiche(pokemon, scene = null, actualiser = null) {
     fermerFiche.focus();
 }
 
-fermerFiche.addEventListener('click', () => ficheDialog.close());
-
-ficheDialog.addEventListener('close', () => {
-    // Retour à la case qui a ouvert la fiche, sinon au bouton du Pokédex
+function quitterFiche() {
+    ficheDialog.close();
+    // Restaurer la collection sans réinitialiser la recherche ni la pagination.
+    if (declencheur && panneau.contains(declencheur)) {
+        panneau.hidden = false;
+        ouvrir.setAttribute('aria-expanded', 'true');
+        appliquerInert();
+    }
     const cible = declencheur?.isConnected && !declencheur.closest('[hidden]') ? declencheur : ouvrir;
     declencheur = null;
     cible.focus({ preventScroll: true });
+}
+
+fermerFiche.addEventListener('click', quitterFiche);
+ficheDialog.addEventListener('cancel', evenement => {
+    evenement.preventDefault();
+    quitterFiche();
 });
 
 // ---------- Compteur et cases ----------

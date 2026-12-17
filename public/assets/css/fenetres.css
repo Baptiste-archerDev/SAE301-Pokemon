@@ -188,7 +188,7 @@ button.papier:where(:disabled) {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    width: 572px;
+    width: min(572px, 42vw);
     max-height: calc(100dvh - 2 * var(--espace-md));
     padding: 18px 16px 11px;
     font-family: var(--police-jeu);
@@ -474,7 +474,7 @@ button.papier:where(:disabled) {
 
 /* Depuis un lieu, conserver uniquement son décor derrière le portrait. */
 #fiche.depuis-scene::backdrop { background: transparent; }
-#exploration:has(#fiche.depuis-scene[open]) :is(.barre-visite, #scene > :not(#decor), #ouvrir-pokedex) {
+#exploration:has(#fiche[open]) :is(.barre-visite, #scene > :not(#decor), #ouvrir-pokedex, #carte .guide, .parchemin, .repere, #info-grotte) {
     visibility: hidden;
 }
 
