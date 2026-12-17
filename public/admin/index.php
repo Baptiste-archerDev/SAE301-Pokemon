@@ -38,6 +38,8 @@ session_write_close();
         <a href="#lieux">Lieux</a>
         <a href="#rencontres">Rencontres et anecdotes</a>
         <a href="#fiches">Fiches Pokémon</a>
+        <a href="#statistiques">Visites et statistiques</a>
+        <a href="#signalements">Signalements</a>
     </nav>
     <form action="/admin/deconnexion.php" method="post">
         <input type="hidden" name="csrf" value="<?= $jeton ?>">
@@ -47,6 +49,7 @@ session_write_close();
 <main>
     <header class="entete">
         <h1 id="titre" tabindex="-1">Lieux</h1>
+        <p id="aide-signaux" hidden>Messages envoyés à l’équipe par les visiteurs.</p>
     </header>
     <p id="suivi" role="status"></p>
     <div id="incident" role="alert" hidden>
@@ -125,7 +128,42 @@ session_write_close();
         <button type="button" class="principal" id="nouvelle-fiche">Ajouter une fiche +</button>
         <ul id="liste-fiches" class="cartes"></ul>
     </section>
-
+    <section id="statistiques" aria-label="Statistiques des visites" hidden>
+        <h2>Visites par mode</h2>
+        <div class="mesure">
+            <label for="barre-noir">Noir <span id="nombre-noir"></span></label>
+            <meter min="0" max="1" value="0" id="barre-noir"></meter>
+        </div>
+        <div class="mesure">
+            <label for="barre-blanc">Blanc <span id="nombre-blanc"></span></label>
+            <meter min="0" max="1" value="0" id="barre-blanc"></meter>
+        </div>
+        <div class="frequence">
+            <h3>Découverte la plus fréquente</h3>
+            <p id="plus-frequente"></p>
+        </div>
+        <details id="frequences">
+            <summary>Toutes les découvertes</summary>
+            <ol></ol>
+        </details>
+        <details id="visites">
+            <summary>Visites enregistrées</summary>
+            <p hidden>Aucune visite enregistrée.</p>
+            <table>
+                <thead><tr><th>Date</th><th>Mode</th><th>Progression</th><th>Lieux découverts</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </details>
+    </section>
+    <section id="signalements" aria-label="Traitement des signalements" hidden>
+        <select id="statut" aria-label="Afficher les signalements par statut">
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="VALIDE">Validés</option>
+            <option value="REFUSE">Refusés</option>
+        </select>
+        <p id="aucun-signalement" hidden></p>
+        <ul id="liste-signalements" class="cartes"></ul>
+    </section>
 </main>
 
 <dialog id="fiche" aria-labelledby="titre-fiche">
@@ -197,6 +235,23 @@ session_write_close();
 <template id="modele-image">
     <button type="button" class="visuel"><img alt="" loading="lazy"><span></span></button>
 </template>
-
+<template id="modele-visite">
+    <tr><td></td><td></td><td></td><td></td></tr>
+</template>
+<template id="modele-signalement">
+    <li class="signalement">
+        <div class="ligne"><h2></h2><strong></strong></div>
+        <h3>Message du visiteur</h3>
+        <p class="texte"></p>
+        <div class="ligne">
+            <p class="consigne">Valide le signalement une fois la correction effectuée sur le site.</p>
+            <time></time>
+        </div>
+        <div class="boutons">
+            <button class="danger" data-statut="REFUSE">Refuser</button>
+            <button class="principal" data-statut="VALIDE">Valider</button>
+        </div>
+    </li>
+</template>
 </body>
 </html>
