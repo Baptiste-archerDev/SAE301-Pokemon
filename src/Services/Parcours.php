@@ -110,8 +110,8 @@ final class Parcours
                 'anecdote' => $anecdote?->lire(),
                 'conseil' => $this->conseilDuLieu($rencontre),
                 'secret' => $this->secret($lieu),
-                // Les notes seront chargées quand le journal sera disponible.
-                'notes' => []
+                // Le journal ne contient que les notes de cette visite pour ce lieu.
+                'notes' => $this->depot->notes($visite, $lieu)
             ];
         }
 

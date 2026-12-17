@@ -204,4 +204,56 @@ class DepotVisites extends Depot
         }
         return $fiches;
     }
+
+    // Les notes privées du lieu, uniquement pour la visite qui les a écrites.
+    public function notes(Visite $visite, Lieu $lieu): array
+    {
+        $lignes = $this->lignes(
+            'SELECT id, visite_id, lieu_id, texte, creee_le FROM observations
+             WHERE visite_id = ? AND lieu_id = ?
+             ORDER BY creee_le DESC, id DESC',
+            [$visite->id, $lieu->id]
+        );
+
+        // lire() refuse la note si elle n'appartient pas à cette visite.
+        return array_map(
+            fn (array $ligne): array => Observation::depuisLigne($ligne)->lire($visite),
+            $lignes
+        );
+    }
+
+    public function noter(Visite $visite, Lieu $lieu, string $texte): array
+    {
+        // Le modèle nettoie et vérifie le texte avant l'écriture.
+        $note = new Observation(null, $texte, new DateTime('now', new DateTimeZone('UTC')), $lieu->id);
+        $note->enregistrer($visite);
+        $this->executer(
+            'INSERT INTO observations (visite_id, lieu_id, texte) VALUES (?, ?, ?)',
+            [$visite->id, $lieu->id, $note->lire($visite)['texte']]
+        );
+
+        // On relit la ligne pour renvoyer l'identifiant et la date choisis par MySQL.
+        $ligne = $this->ligne(
+            'SELECT id, visite_id, lieu_id, texte, creee_le FROM observations WHERE id = ?',
+            [(int) $this->bdd->lastInsertId()]
+        );
+        return Observation::depuisLigne($ligne)->lire($visite);
+    }
+
+    // Le statut EN_ATTENTE et l'administrateur vide viennent des valeurs par défaut de MySQL.
+    public function signaler(Visite $visite, Lieu $lieu, string $texte): Signalement
+    {
+        $texte = Saisie::texte($texte, 300, 'signalement');
+        $this->executer(
+            'INSERT INTO signalements (visite_id, lieu_id, texte) VALUES (?, ?, ?)',
+            [$visite->id, $lieu->id, $texte]
+        );
+
+        $ligne = $this->ligne(
+            'SELECT id, visite_id, lieu_id, texte, creee_le, administrateur_id, statut
+             FROM signalements WHERE id = ?',
+            [(int) $this->bdd->lastInsertId()]
+        );
+        return Signalement::depuisLigne($ligne);
+    }
 }
