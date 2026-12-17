@@ -54,6 +54,69 @@ function lireApi(string $route, array $acces, int $statut = 200, string $methode
     return $reponse;
 }
 
+function verifierCollection(array $acces, array $autre, ModeJeu $mode): void
+{
+    // On passe par les mêmes routes que le joueur pour remplir le Pokédex.
+    $rencontres = [];
+    foreach ([1, 2, 3, 4] as $lieuId) {
+        foreach (['Jour', 'Nuit'] as $moment) {
+            $rencontres[] = [$lieuId, $moment];
+        }
+    }
+    // La grotte doit proposer le légendaire de la version, de jour comme de nuit.
+    $rencontres[] = [5, $mode === ModeJeu::Noir ? 'Jour' : 'Nuit'];
+    verifierParcours(lireApi('carte.php', $acces)['visite']['total'] === 0,
+        "La version {$mode->value} démarre sans découverte de l’autre visite");
+    $legendaire = $mode === ModeJeu::Noir ? 'Zekrom' : 'Reshiram';
+    $attendus = [];
+    foreach ($rencontres as $index => [$lieuId, $moment]) {
+        $scene = lireApi('moment.php', $acces, 200, 'POST', ['moment' => $moment, 'lieu_id' => $lieuId]);
+        $choix = ['lieu_id' => $lieuId, 'rencontre_id' => $scene['rencontre']['id']];
+        $ajout = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
+        $double = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
+        verifierParcours(!$ajout['deja'] && $double['deja'] && $ajout['visite']['total'] === $index + 1
+            && $double['visite'] === $ajout['visite'], "Un seul ajout au lieu $lieuId de $moment");
+        $attendus[$lieuId] = ($attendus[$lieuId] ?? 0) + 1;
+        $total = $index + 1;
+        if (!in_array($total, [1, 7, 8, 9], true)) {
+            continue;
+        }
+
+        if ($total === 1 && $mode === ModeJeu::Noir) {
+            $foret = lireApi('lieu.php?id=1', $acces);
+            verifierParcours($foret['rencontre']['decouvert'] && !lireApi('lieu.php?id=1', $autre)['rencontre']['decouvert'],
+                'La découverte reste liée à la bonne visite');
+        }
+        if ($total === 7) {
+            lireApi('lieu.php?id=5', $acces, 403);
+            lireApi('decouvertes.php', $acces, 403, 'POST', ['lieu_id' => 5, 'rencontre_id' => $choix['rencontre_id']]);
+            echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
+        }
+        if ($total >= 8) {
+            $grotte = lireApi('lieu.php?id=5', $acces);
+            verifierParcours($grotte['rencontre']['pokemon']['nom'] === $legendaire
+                && $grotte['rencontre']['decouvert'] === ($total === 9), "Rencontre de $legendaire en version {$mode->value}");
+        }
+
+        $carte = lireApi('carte.php', $acces);
+        verifierParcours($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
+            "Compteurs pour $total Pokémon");
+        foreach ($carte['lieux'] as $lieu) {
+            if ($lieu['trouves'] !== ($attendus[$lieu['id']] ?? 0)) {
+                throw new RuntimeException('Nombre de découvertes incorrect pour ' . $lieu['nom']);
+            }
+            if ($lieu['grotte']) {
+                verifierParcours($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
+            }
+        }
+    }
+
+    $pokedex = lireApi('pokedex.php', $acces);
+    $noms = array_column($pokedex['fiches'], 'nom');
+    verifierParcours($pokedex['total'] === 9 && count(array_unique($noms)) === 9
+        && end($noms) === $legendaire, "Pokédex {$mode->value} complet avec $legendaire en dernier");
+}
+
 $bdd = ConnexionBDD::instance()->connexion();
 $depot = new DepotVisites($bdd);
 $parties = [];
@@ -176,64 +239,21 @@ try {
     lireApi('decouvertes.php', $noir, 409, 'POST', $essai);
     verifierParcours(lireApi('carte.php', $noir)['visite']['total'] === 0, 'Aucun ajout après les refus');
 
-    // On passe par les mêmes routes que le joueur pour remplir le Pokédex.
-    $rencontres = [];
-    foreach ([1, 2, 3, 4] as $lieuId) {
-        foreach (['Jour', 'Nuit'] as $moment) {
-            $rencontres[] = [$lieuId, $moment];
-        }
-    }
-    $rencontres[] = [5, 'Jour'];
-    foreach (['Noir' => 'Zekrom', 'Blanc' => 'Reshiram'] as $version => $legendaire) {
-        $acces = $parties[$version];
-        verifierParcours(lireApi('carte.php', $acces)['visite']['total'] === 0,
-            "La version $version démarre sans découverte de l’autre visite");
-        $attendus = [];
-        foreach ($rencontres as $index => [$lieuId, $moment]) {
-            $scene = lireApi('moment.php', $acces, 200, 'POST', ['moment' => $moment, 'lieu_id' => $lieuId]);
-            $choix = ['lieu_id' => $lieuId, 'rencontre_id' => $scene['rencontre']['id']];
-            $ajout = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
-            $double = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
-            verifierParcours(!$ajout['deja'] && $double['deja'] && $ajout['visite']['total'] === $index + 1
-                && $double['visite'] === $ajout['visite'], "Un seul ajout au lieu $lieuId de $moment");
-            $attendus[$lieuId] = ($attendus[$lieuId] ?? 0) + 1;
-            $total = $index + 1;
-            if (!in_array($total, [1, 7, 8, 9], true)) {
-                continue;
-            }
+    verifierCollection($noir, $blanc, ModeJeu::Noir);
+    verifierParcours(lireApi('carte.php', $blanc)['visite']['total'] === 0,
+        'Les neuf découvertes de Noir restent séparées de Blanc');
 
-            if ($total === 1 && $version === 'Noir') {
-                $foret = lireApi('lieu.php?id=1', $acces);
-                verifierParcours($foret['rencontre']['decouvert'] && !lireApi('lieu.php?id=1', $blanc)['rencontre']['decouvert'],
-                    'La découverte reste liée à la bonne visite');
-            }
-            if ($total === 7) {
-                lireApi('lieu.php?id=5', $acces, 403);
-                lireApi('decouvertes.php', $acces, 403, 'POST', ['lieu_id' => 5, 'rencontre_id' => $jour]);
-                echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
-            }
-            if ($total >= 8) {
-                $grotte = lireApi('lieu.php?id=5', $acces);
-                verifierParcours($grotte['rencontre']['pokemon']['nom'] === $legendaire
-                    && $grotte['rencontre']['decouvert'] === ($total === 9), "Rencontre légendaire en version $version");
-            }
+    // On refait tout le parcours en Blanc sans ajouter de découvertes directement en base.
+    $carteNoir = lireApi('carte.php', $noir);
+    verifierCollection($blanc, $noir, ModeJeu::Blanc);
+    verifierParcours(lireApi('carte.php', $noir) === $carteNoir, 'La partie Noir est restée intacte');
 
-            $carte = lireApi('carte.php', $acces);
-            verifierParcours($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
-                "Compteurs pour $total Pokémon");
-            foreach ($carte['lieux'] as $lieu) {
-                if ($lieu['trouves'] !== ($attendus[$lieu['id']] ?? 0)) {
-                    throw new RuntimeException('Nombre de découvertes incorrect pour ' . $lieu['nom']);
-                }
-                if ($lieu['grotte']) {
-                    verifierParcours($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
-                }
-            }
-        }
-        $pokedex = lireApi('pokedex.php', $acces);
-        $noms = array_column($pokedex['fiches'], 'nom');
-        verifierParcours($pokedex['total'] === 9 && count(array_unique($noms)) === 9
-            && end($noms) === $legendaire, "Pokédex $version complet avec $legendaire en dernier");
+    // Les doubles clics ne doivent pas créer de lignes en plus dans MySQL.
+    $compter = $bdd->prepare('SELECT COUNT(*), COUNT(DISTINCT pokemon_id) FROM decouvertes WHERE visite_id = ?');
+    foreach ($parties as $version => $partie) {
+        $compter->execute([$partie['id']]);
+        [$lignes, $especes] = $compter->fetch(PDO::FETCH_NUM);
+        verifierParcours($lignes === 9 && $especes === 9, "Neuf Pokémon différents en base pour $version");
     }
 } finally {
     // Ces deux visites sont temporaires. On retire seulement les données créées par le test.
