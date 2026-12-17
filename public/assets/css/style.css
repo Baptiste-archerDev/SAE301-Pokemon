@@ -231,3 +231,34 @@ body { margin: 0; }
     #consentement { font-size: 11px; }
     .choix-cookies { flex-direction: column; gap: 8px; }
 }
+
+/* L'alerte laisse la visite utilisable pendant une interruption. */
+#erreur-visite:not([hidden]) {
+    position: fixed;
+    inset: 12px auto auto 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: 94vw;
+    gap: 6px 14px;
+    padding: 6px 12px;
+    color: var(--texte-sur-fond-sombre);
+    background: var(--mode-nuit);
+    border: 2px solid var(--papier-relief);
+    font: 11px/1.6 var(--police-exploration);
+}
+#message-visite { flex: 1 1 240px; }
+#erreur-visite button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    min-height: 36px;
+}
+#erreur-visite #fermer-alerte { font-size: 18px; min-width: 36px; }
+#reessayer { text-decoration: underline; }

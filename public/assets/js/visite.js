@@ -112,15 +112,29 @@ function initialiserVisite() {
   let compagnonId;
   let enCours = false;
 
+  const alerte = $('#erreur-visite');
+  const reessayer = $('#reessayer');
+  function fermerAlerte() {
+    alerte.hidden = true;
+    reessayer.onclick = null;
+  }
+  $('#fermer-alerte').onclick = fermerAlerte;
+  $('#retour-carte').addEventListener('click', fermerAlerte);
+
   // On ne lance pas une deuxième visite si le joueur clique deux fois.
-  async function executer(action) {
+  async function executer(action, reprise = null) {
     if (enCours) return;
+    fermerAlerte();
     enCours = true;
     try {
       await action();
     } catch (erreur) {
-      $('#message-visite').textContent = erreur.statut ? erreur.message : 'Impossible de joindre le serveur. Réessaie.';
-      $('#erreur-visite').showModal();
+      alerte.hidden = false;
+      $('#message-visite').textContent = erreur.statut || erreur.image
+        ? erreur.message : 'Connexion interrompue. Vérifie ton réseau.';
+      // Ne pas renvoyer automatiquement une création de visite ou une confirmation.
+      reessayer.hidden = !reprise || (erreur.statut >= 400 && erreur.statut < 500);
+      reessayer.onclick = reprise;
     } finally {
       enCours = false;
     }
@@ -200,11 +214,13 @@ function initialiserVisite() {
       afficherCarte(resultat, choisirLieu);
     } else if (!$('#scene').hidden) {
       // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
-      const affiche = await presenterScene(resultat);
-      if (!affiche && !$('#scene').hidden) {
-        $('#retour-carte').click();
-        $('#etat-scene').textContent = 'Décor indisponible. Rouvre le lieu pour réessayer.';
-      }
+      await presenterScene(resultat);
+    }
+  }, () => {
+    if (evenement.target.dataset.moment === moment && lieuActif) {
+      choisirLieu({ id: lieuActif });
+    } else {
+      evenement.target.click();
     }
   });
 
@@ -237,7 +253,7 @@ function initialiserVisite() {
       const scene = await appelApi('api/lieu.php?id=' + lieu.id);
       reglerMoment(scene.visite.moment);
       if (await presenterScene(scene)) lieuActif = lieu.id;
-    });
+    }, () => choisirLieu(lieu));
   }
 
   async function afficherVisite(visite) {
@@ -301,7 +317,7 @@ function initialiserVisite() {
       }
       throw erreur;
     }
-  });
+  }, () => reprendre.click());
 
   confirmer.onclick = () => executer(async () => {
     const visite = await envoyerVisite({ action: 'confirmer', compagnon_id: compagnonId });
@@ -326,7 +342,10 @@ function initialiserVisite() {
   retour.onclick = quitterVisite;
 
 
-  executer(verifierSauvegarde);
+  function verifierAccueil() {
+    executer(verifierSauvegarde, verifierAccueil);
+  }
+  verifierAccueil();
 }
 
 // ---------- Journal privé et signalements du lieu (B3) ----------

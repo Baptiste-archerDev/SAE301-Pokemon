@@ -55,10 +55,11 @@
             <button type="button" id="annuler-visite">Annuler</button>
         </dialog>
 
-        <dialog id="erreur-visite" aria-labelledby="message-visite">
-            <p id="message-visite"></p>
-            <form method="dialog"><button>Fermer</button></form>
-        </dialog>
+        <div id="erreur-visite" hidden>
+            <span id="message-visite" role="alert"></span>
+            <button type="button" id="reessayer">Réessayer</button>
+            <button type="button" id="fermer-alerte" aria-label="Fermer le message">×</button>
+        </div>
 
         <section id="selection" class="ecran selection" hidden aria-labelledby="titre-choix">
             <span class="logo" role="img" aria-label="PokéSafari"></span>
