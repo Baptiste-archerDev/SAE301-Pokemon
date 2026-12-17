@@ -26,81 +26,31 @@
 
     <main id="application">
 
-        <section id="accueil" aria-label="Accueil PokéSafari">
-
-            <!-- VERSION BLANCHE : RESHIRAM -->
-
-            <div class="version version-blanche">
-
-                <a href="#selection" class="version-link" data-mode="Blanc">
-
-                    <div class="version-content">
-
-                        <p class="pokemon-name">RESHIRAM</p>
-
-                        <h1>Version Blanc</h1>
-
-                        <div class="separator"></div>
-
-                    </div>
-
-                    <div class="pokemon-image" aria-hidden="true"></div>
-
-                </a>
-
-            </div>
-
-            <!-- VERSION NOIRE : ZEKROM -->
-
-            <div class="version version-noire">
-
-                <a href="#selection" class="version-link" data-mode="Noir">
-
-                    <div class="version-content">
-
-                        <p class="pokemon-name">ZEKROM</p>
-
-                        <h2>Version Noir</h2>
-
-                        <div class="separator"></div>
-
-                    </div>
-
-                    <div class="pokemon-image" aria-hidden="true"></div>
-
-                </a>
-
-            </div>
-
-            <!-- BLOC CENTRAL POKÉSAFARI -->
-
-            <div class="version-selector">
-
-                <div class="logo-container">
-
-                    <img
-                        src="assets/images/interface/logo.webp"
-                        alt="PokéSafari">
-
-                </div>
-
-                <p>Choisis ta version</p>
-
-            </div>
-
-            <!-- REPRISE DE PROGRESSION -->
-
-            <button type="button" class="resume-button" hidden>
-                Reprendre la progression
-            </button>
-
+        <section class="ecran accueil" id="accueil" aria-labelledby="titre-accueil">
+            <header class="cartouche-accueil">
+                <span class="logo" role="img" aria-label="PokéSafari"></span>
+                <h1 id="titre-accueil" tabindex="-1">Choisis ta version</h1>
+            </header>
+            <a href="#selection" class="version-link version blanc" data-mode="Blanc">
+                <span class="nom-version"><small>Reshiram</small>Version Blanc</span>
+                <span class="dragon" aria-hidden="true"></span>
+            </a>
+            <a href="#selection" class="version-link version noir" data-mode="Noir">
+                <span class="nom-version"><small>Zekrom</small>Version Noir</span>
+                <span class="dragon" aria-hidden="true"></span>
+            </a>
+            <button id="reprendre" class="resume-button reprendre" hidden>Reprendre la progression</button>
         </section>
 
         <dialog id="consentement" aria-labelledby="question-cookie">
-            <p id="question-cookie">Garder cette visite pendant 90 jours avec un cookie sur cet appareil ?</p>
-            <p id="ancienne-visite" hidden>En commençant une autre visite, tu ne pourras plus reprendre la précédente sur cet appareil.</p>
-            <button type="button" id="accepter-cookies">Accepter</button>
-            <button type="button" id="refuser-cookies">Refuser</button>
+            <h2 id="question-cookie">Retrouver ta visite ?</h2>
+            <p>Avec ton accord, un cookie te permet de reprendre ta dernière partie pendant 90 jours. Après une actualisation, clique sur « Reprendre la progression ». Choisir Noir ou Blanc démarre une nouvelle partie.</p>
+            <p>Sans cookie, actualiser la page ou quitter la visite met fin à la partie.</p>
+            <p id="ancienne-visite" hidden>Tu ne pourras plus reprendre ta visite précédente sur cet appareil.</p>
+            <div class="choix-cookies">
+                <button type="button" id="refuser-cookies">Sans cookies</button>
+                <button type="button" id="accepter-cookies">Accepter</button>
+            </div>
             <button type="button" id="annuler-visite">Annuler</button>
         </dialog>
 
