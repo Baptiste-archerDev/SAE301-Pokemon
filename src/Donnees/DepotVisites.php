@@ -194,6 +194,40 @@ class DepotVisites extends Depot
         return Observation::depuisLigne($ligne)->lire($visite);
     }
 
+    // Pokédex : filtre les découvertes de la visite (neuf fiches au plus).
+    // Que des chiffres : numéro exact (60 ne trouve pas 609). Sinon : morceau du nom, sans tenir compte des accents.
+    public function rechercher(Visite $visite, string $recherche, string $type): array
+    {
+        $numero = ctype_digit($recherche) ? (int) $recherche : null;
+        // On échappe les jokers pour que « % » et « _ » soient cherchés comme du texte.
+        $nom = $numero === null ? '%' . strtr($recherche, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%' : null;
+
+        // La collation _ai_ (accent insensitive) fait trouver « Émolga » en écrivant « emol ».
+        $lignes = $this->lignes(
+            "SELECT p.id FROM decouvertes d
+             JOIN pokemons p ON p.id = d.pokemon_id
+             WHERE d.visite_id = ?
+               AND (p.nom COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!' OR p.numero_pokedex = ?)
+             ORDER BY d.decouverte_le, d.id",
+            [$visite->id, $nom, $numero]
+        );
+
+        $fiches = [];
+        foreach ($lignes as $ligne) {
+            // Les découvertes sont rangées par identifiant de Pokémon (voir parcours()).
+            $decouverte = $visite->decouvertes[$ligne['id']] ?? null;
+            if ($decouverte === null) {
+                continue;
+            }
+            $pokemon = $decouverte->pokemon();
+            // Le type peut être le principal ou le secondaire.
+            if ($type === '' || $pokemon->aPourType($type)) {
+                $fiches[] = $pokemon->fiche();
+            }
+        }
+        return $fiches;
+    }
+
     // Le statut EN_ATTENTE et l'administrateur vide viennent des valeurs par défaut de MySQL.
     public function signaler(Visite $visite, Lieu $lieu, string $texte): Signalement
     {
