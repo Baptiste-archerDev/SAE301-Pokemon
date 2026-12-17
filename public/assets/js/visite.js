@@ -2,7 +2,7 @@ import { afficherLieu, afficherGuide } from './scene.js';
 import { ouvrirFiche } from './pokedex.js';
 
 // Le même lieu produit une épingle et une ligne de la liste.
-function afficherCarte(lieux, ordinaires, choisirLieu) {
+function afficherCarte(lieux, visite, choisirLieu) {
     const plan = document.querySelector('#plan');
     const destinations = document.querySelector('#destinations');
     const modeleRepere = document.querySelector('#modele-repere');
@@ -46,7 +46,12 @@ function afficherCarte(lieux, ordinaires, choisirLieu) {
         if (boutonActif.id === repere.id) repere.focus({ preventScroll: true });
         if (boutonActif.id === ligne.id) ligne.focus({ preventScroll: true });
     }
-    document.querySelector('#avancement').textContent = ordinaires + ' / 8 découvertes ordinaires';
+    // Le serveur indique si la grotte est accessible pour cette visite.
+    const grotte = lieux.find(lieu => lieu.grotte);
+    let etape = '';
+    if (visite.total === 9) etape = ' · Pokédex complet';
+    else if (grotte) etape = grotte.verrouille ? ' · Grotte verrouillée' : ' · Grotte ouverte';
+    document.querySelector('#avancement').textContent = visite.ordinaires + ' / 8 découvertes ordinaires' + etape;
 }
 
 // Le numéro et le jeton restent dans cet onglet. Seul le serveur gère le cookie.
@@ -135,7 +140,7 @@ function initialiserVisite() {
     });
     reglerMoment(resultat.visite.moment);
     if (resultat.lieux) {
-      afficherCarte(resultat.lieux, resultat.visite.ordinaires, choisirLieu);
+      afficherCarte(resultat.lieux, resultat.visite, choisirLieu);
     } else if (!$('#scene').hidden) {
       // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
       const affiche = await presenterScene(resultat);
@@ -148,7 +153,7 @@ function initialiserVisite() {
 
   function afficherBilan(progression) {
     $('#bilan-visite').textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
-      + ' · Pokémon découverts : ' + progression.total;
+      + ' · Pokémon découverts : ' + progression.total + ' / 9';
   }
 
   function presenterScene(scene) {
@@ -161,7 +166,7 @@ function initialiserVisite() {
         // Le serveur décide des lieux vus et du déverrouillage de la grotte.
         try {
           const carte = await appelApi('api/carte.php');
-          afficherCarte(carte.lieux, carte.visite.ordinaires, choisirLieu);
+          afficherCarte(carte.lieux, carte.visite, choisirLieu);
         } catch {
           $('#bilan-visite').textContent += ' · Découverte enregistrée, carte à actualiser.';
         }
@@ -188,7 +193,7 @@ function initialiserVisite() {
     // Conserver l’écran précédent si la carte ne peut pas être chargée.
     const carte = await appelApi('api/carte.php');
     const progression = carte.visite;
-    afficherCarte(carte.lieux, progression.ordinaires, choisirLieu);
+    afficherCarte(carte.lieux, progression, choisirLieu);
     reglerMoment(progression.moment);
     accueil.hidden = true;
     selection.hidden = true;
