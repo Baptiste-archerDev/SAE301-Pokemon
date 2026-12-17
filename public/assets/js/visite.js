@@ -96,28 +96,48 @@ function initialiserVisite() {
 
   // On utilise les trois compagnons et le tirage shiny reçus du serveur.
   function afficherChoix(visite) {
-    $('#version-choisie').textContent = 'Version ' + visite.mode;
-    compagnonId = null;
-    confirmer.disabled = true;
+    const choix = visite.choix;
+    let centre = 0;
     for (const ancienne of $$('.carte-compagnon', liste)) ancienne.remove();
 
-    for (const compagnon of visite.choix) {
+    // Chaque carte garde son image, même quand elle passe du côté au centre.
+    const cartes = choix.map((compagnon, index) => {
       const carte = modele('compagnon');
-      $('img', carte).src = compagnon.image;
-      $('.nom-compagnon', carte).textContent = compagnon.nom + (compagnon.shiny ? ' ★' : '');
-      $('.type-compagnon', carte).textContent = compagnon.type;
-      carte.onclick = () => {
-        if (enCours) return;
-        compagnonId = compagnon.id;
-        for (const bouton of $$('.carte-compagnon', liste)) {
-          bouton.setAttribute('aria-pressed', String(bouton === carte));
-        }
-        confirmer.disabled = false;
-      };
-      liste.append(carte);
+      $('.sprite', carte).src = compagnon.image;
+      $('.identite img', carte).src = 'assets/images/interface/' + compagnon.type.toLowerCase() + '.webp';
+      $('.nom-compagnon', carte).textContent = compagnon.nom;
+      $('.type-compagnon', carte).textContent = compagnon.type + (compagnon.shiny ? ' · Shiny' : '');
+      carte.onclick = () => choisir(index);
+      liste.insertBefore(carte, $('.precedent', liste));
+      return carte;
+    });
+
+    function choisir(index) {
+      // Boucler du dernier compagnon au premier, et inversement.
+      centre = (index + choix.length) % choix.length;
+      const actif = choix[centre];
+      compagnonId = actif.id;
+      selection.dataset.type = actif.type;
+      confirmer.textContent = 'Choisir ' + actif.nom;
+      cartes.forEach((carte, i) => {
+        carte.classList.toggle('vedette', i === centre);
+        carte.classList.toggle('apercu', i !== centre);
+        carte.classList.toggle('droite', i === (centre + 1) % choix.length);
+        carte.setAttribute('aria-pressed', String(i === centre));
+      });
     }
+
+    $('.precedent', liste).onclick = () => choisir(centre - 1);
+    $('.suivant', liste).onclick = () => choisir(centre + 1);
+    liste.onkeydown = evenement => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(evenement.key)) return;
+      evenement.preventDefault();
+      choisir(centre + (evenement.key === 'ArrowRight' ? 1 : -1));
+      cartes[centre].focus();
+    };
+    choisir(0);
     selection.hidden = false;
-    $('.carte-compagnon', liste).focus();
+    cartes[centre].focus();
   }
 
   const boutonMoment = $('#moment');

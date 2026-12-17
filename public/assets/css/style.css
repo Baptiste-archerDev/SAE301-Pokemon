@@ -231,7 +231,3 @@ body { margin: 0; }
     #consentement { font-size: 11px; }
     .choix-cookies { flex-direction: column; gap: 8px; }
 }
-
-/* Sélection du compagnon */
-.carte-compagnon[aria-pressed="true"] { outline: 3px solid #24574b; }
-.selection-actions button { min-height: 44px; padding-inline: 16px; }

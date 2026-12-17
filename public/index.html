@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="assets/css/fondations.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/exploration.css">
+    <link rel="stylesheet" href="assets/css/compagnons.css">
     <script defer src="assets/js/commun.js"></script>
     <script defer src="assets/js/api.js"></script>
     <script type="module" src="assets/js/visite.js"></script>
@@ -59,28 +60,25 @@
             <form method="dialog"><button>Fermer</button></form>
         </dialog>
 
-        <section id="selection" hidden aria-label="Choix du compagnon">
-
-            <div class="selection-contenu">
-                <h2>Choisis ton compagnon</h2>
-                <p id="version-choisie"></p>
-
-                <div id="liste-compagnons" class="liste-compagnons">
-                    <template id="modele-compagnon">
-                        <button type="button" class="carte-compagnon" aria-pressed="false">
-                            <img width="96" height="96" alt="">
-                            <span class="nom-compagnon"></span>
-                            <span class="type-compagnon"></span>
-                        </button>
-                    </template>
-                </div>
-
-                <div class="selection-actions">
-                    <button type="button" id="retour-accueil">Retour</button>
-                    <button type="button" id="confirmer-compagnon" disabled>Commencer l'aventure</button>
-                </div>
+        <section id="selection" class="ecran selection" hidden aria-labelledby="titre-choix">
+            <span class="logo" role="img" aria-label="PokéSafari"></span>
+            <header>
+                <h1 id="titre-choix">Choisis ton compagnon</h1>
+                <p>Ton compagnon raconte les lieux et te guide vers les Pokémon à découvrir.</p>
+            </header>
+            <div class="carrousel" id="liste-compagnons" role="group" aria-label="Compagnons">
+                <template id="modele-compagnon">
+                    <button class="carte-compagnon" type="button" aria-pressed="false">
+                        <img class="sprite" alt="">
+                        <span class="identite"><img alt=""><span class="nom-compagnon"></span></span>
+                        <small class="type-compagnon"></small>
+                    </button>
+                </template>
+                <button type="button" class="chevron precedent" aria-label="Compagnon précédent"></button>
+                <button type="button" class="chevron suivant" aria-label="Compagnon suivant"></button>
             </div>
-
+            <button type="button" class="choisir" id="confirmer-compagnon" aria-live="polite">Choisir</button>
+            <button type="button" class="versions" id="retour-accueil">Versions</button>
         </section>
 
         <section id="exploration" hidden>
