@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/../src/demarrage.php';
 
-function verifierCarte(bool $condition, string $test): void
+function verifierParcours(bool $condition, string $test): void
 {
     if (!$condition) {
         throw new RuntimeException("Échec : $test");
@@ -19,7 +19,7 @@ function verifierCarte(bool $condition, string $test): void
 }
 
 // On teste directement le JSON renvoyé par PHP sans passer par le JavaScript.
-function lireCarte(array $acces, int $statut = 200, string $methode = 'GET'): array
+function lireApi(string $route, array $acces, int $statut = 200, string $methode = 'GET', ?array $donnees = null): array
 {
     $entetes = [];
     if ($acces) {
@@ -27,23 +27,31 @@ function lireCarte(array $acces, int $statut = 200, string $methode = 'GET'): ar
         $entetes[] = 'X-Jeton-Visite: ' . $acces['jeton'];
     }
 
+    $contenu = '';
+    if ($donnees !== null) {
+        $entetes[] = 'Content-Type: application/json';
+        $entetes[] = 'X-PokeSafari: 1';
+        $contenu = json_encode($donnees, JSON_THROW_ON_ERROR);
+    }
+
     $contexte = stream_context_create(['http' => [
         'method' => $methode,
         'header' => $entetes,
+        'content' => $contenu,
         'timeout' => 5,
         'follow_location' => 0,
         'ignore_errors' => true
     ]]);
-    $texte = file_get_contents('http://127.0.0.1:8032/api/carte.php', false, $contexte);
+    $texte = file_get_contents('http://127.0.0.1:8032/api/' . $route, false, $contexte);
     $ligne = $http_response_header[0] ?? '';
     if ($texte === false || !str_contains($ligne, " $statut ")) {
         throw new RuntimeException("Réponse attendue : $statut. Réponse reçue : $ligne");
     }
-    $carte = json_decode($texte, true, 16, JSON_THROW_ON_ERROR);
-    if ($statut >= 400 && empty($carte['erreur'])) {
+    $reponse = json_decode($texte, true, 16, JSON_THROW_ON_ERROR);
+    if ($statut >= 400 && empty($reponse['erreur'])) {
         throw new RuntimeException("Il manque le message d'erreur.");
     }
-    return $carte;
+    return $reponse;
 }
 
 $bdd = ConnexionBDD::instance()->connexion();
@@ -51,9 +59,15 @@ $depot = new DepotVisites($bdd);
 $parties = [];
 
 try {
-    lireCarte([], 401);
-    lireCarte([], 405, 'POST');
+    lireApi('carte.php', [], 401);
+    lireApi('carte.php', [], 405, 'POST');
     echo "OK : accès sans visite et méthode POST refusés" . PHP_EOL;
+
+    lireApi('lieu.php?id=1', [], 401);
+    lireApi('lieu.php?id=1', [], 405, 'POST');
+
+    lireApi('moment.php', [], 405);
+    lireApi('moment.php', [], 401, 'POST', ['moment' => 'Nuit']);
 
     // On prépare deux parties indépendantes pour vérifier les deux versions.
     foreach ([ModeJeu::Noir, ModeJeu::Blanc] as $mode) {
@@ -62,7 +76,10 @@ try {
         $id = $depot->creer($empreinte, $mode);
         $acces = ['id' => $id, 'jeton' => $jeton];
         $parties[$mode->value] = $acces;
-        lireCarte($acces, 403);
+        lireApi('carte.php', $acces, 403);
+        lireApi('lieu.php?id=1', $acces, 403);
+
+        lireApi('moment.php', $acces, 403, 'POST', ['moment' => 'Nuit']);
 
         // Le premier compagnon est shiny uniquement dans notre partie Blanc.
         $visite = $depot->trouver($id, $empreinte);
@@ -71,11 +88,47 @@ try {
         $visite->choisir($visite->presente()['choix'][0]['id']);
         $depot->sauvegarder($visite);
 
-        $carte = lireCarte($acces);
+        // En ouvrant un lieu, on ne doit pas ajouter le Pokémon au Pokédex.
+        $foret = lireApi('lieu.php?id=1&moment=Nuit', $acces);
+        verifierParcours($foret['visite']['moment'] === 'Jour'
+            && str_ends_with($foret['lieu']['image'], '/foret-jour.webp')
+            && $foret['rencontre']['pokemon']['nom'] === 'Chinchidou'
+            && !$foret['rencontre']['decouvert'], 'La forêt utilise le moment enregistré malgré le paramètre dans l’URL');
+        verifierParcours(!empty($foret['anecdote']) && !empty($foret['conseil']) && $foret['notes'] === []
+            && ($foret['secret']['tour'] ?? null) === ($shiny ? 'foret' : null), 'Dialogues et notes de la forêt');
+
+        // Une erreur ne doit pas changer le moment de la visite.
+        lireApi('moment.php', $acces, 422, 'POST', ['moment' => 'Soir']);
+        lireApi('moment.php', $acces, 422, 'POST', ['moment' => ['Nuit']]);
+        lireApi('moment.php', $acces, 422, 'POST', ['moment' => 'Nuit', 'lieu_id' => 0]);
+        lireApi('moment.php', $acces, 403, 'POST', ['moment' => 'Nuit', 'lieu_id' => 5]);
+        verifierParcours(lireApi('carte.php', $acces)['visite']['moment'] === 'Jour',
+            'La visite reste de jour si le lieu est verrouillé');
+
+        // Depuis la forêt, on reçoit directement la scène de nuit.
+        $nuit = lireApi('moment.php', $acces, 200, 'POST', ['moment' => 'Nuit', 'lieu_id' => 1]);
+        verifierParcours($nuit['visite']['moment'] === 'Nuit'
+            && str_ends_with($nuit['lieu']['image'], '/foret-nuit.webp')
+            && $nuit['rencontre']['pokemon']['nom'] === 'Lugulabre'
+            && $nuit['rencontre']['id'] !== $foret['rencontre']['id'], 'La nuit change le décor et la rencontre');
+
+        verifierParcours(lireApi('lieu.php?id=1', $acces) === $nuit, 'La nuit reste enregistrée');
+        if ($mode === ModeJeu::Blanc) {
+            verifierParcours(lireApi('carte.php', $parties['Noir'])['visite']['moment'] === 'Jour',
+                'Le changement ne touche pas la visite Noir');
+        }
+
+        // Depuis la carte, le navigateur envoie seulement le moment.
+        $jour = lireApi('moment.php', $acces, 200, 'POST', ['moment' => 'Jour']);
+        verifierParcours($jour === lireApi('carte.php', $acces), 'La carte est à jour');
+        verifierParcours(lireApi('lieu.php?id=1', $acces) === $foret, 'Retour au jour sans modifier la collection');
+        lireApi('lieu.php?id=5', $acces, 403);
+
+        $carte = lireApi('carte.php', $acces);
         $lieux = $carte['lieux'];
-        verifierCarte($carte['visite']['mode'] === $mode->value && $carte['visite']['total'] === 0,
+        verifierParcours($carte['visite']['mode'] === $mode->value && $carte['visite']['total'] === 0,
             "Départ sans découverte en version {$mode->value}");
-        verifierCarte(count($lieux) === 5 && array_sum(array_column($lieux, 'verrouille')) === 1,
+        verifierParcours(count($lieux) === 5 && array_sum(array_column($lieux, 'verrouille')) === 1,
             'Quatre lieux accessibles et un lieu verrouillé');
         foreach ($lieux as $lieu) {
             if ($lieu['x'] < 0 || $lieu['x'] > 100 || $lieu['y'] < 0 || $lieu['y'] > 100
@@ -83,14 +136,20 @@ try {
                 throw new RuntimeException('Repère incorrect pour ' . $lieu['nom']);
             }
         }
-        verifierCarte($carte['conseil'] !== '' && $carte['reprise'] !== ''
+        verifierParcours($carte['conseil'] !== '' && $carte['reprise'] !== ''
             && ($carte['secret'] !== null) === $shiny, 'Dialogues du compagnon');
     }
 
     $noir = $parties['Noir'];
     $blanc = $parties['Blanc'];
-    lireCarte(['id' => $noir['id'], 'jeton' => $blanc['jeton']], 401);
+    lireApi('carte.php', ['id' => $noir['id'], 'jeton' => $blanc['jeton']], 401);
     echo "OK : le jeton d'une autre visite est refusé" . PHP_EOL;
+
+    lireApi('lieu.php', $noir, 422);
+    lireApi('lieu.php?id=abc', $noir, 422);
+    lireApi('lieu.php?id=4294967295', $noir, 404);
+    lireApi('lieu.php?id=1', ['id' => $noir['id'], 'jeton' => $blanc['jeton']], 401);
+    echo "OK : identifiants invalides, lieu absent et mauvais jeton refusés" . PHP_EOL;
 
     // On simule les découvertes de Noir pour vérifier le cadenas sans attendre la route d'ajout.
     $rencontres = $bdd->query("SELECT id, pokemon_id, lieu_id FROM rencontres
@@ -106,20 +165,43 @@ try {
             continue;
         }
 
-        $carte = lireCarte($noir);
-        verifierCarte($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
+        if ($total === 1) {
+            $foret = lireApi('lieu.php?id=1', $noir);
+            verifierParcours($foret['rencontre']['decouvert'] && !lireApi('lieu.php?id=1', $blanc)['rencontre']['decouvert'],
+                'La découverte reste liée à la bonne visite');
+        }
+        if ($total === 7) {
+            lireApi('lieu.php?id=5', $noir, 403);
+            echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
+        }
+        if ($total >= 8) {
+            $grotte = lireApi('lieu.php?id=5', $noir);
+            verifierParcours($grotte['rencontre']['pokemon']['nom'] === 'Zekrom'
+                && $grotte['rencontre']['decouvert'] === ($total === 9), 'Rencontre légendaire en version Noir');
+        }
+
+        $carte = lireApi('carte.php', $noir);
+        verifierParcours($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
             "Compteurs pour $total Pokémon");
         foreach ($carte['lieux'] as $lieu) {
             if ($lieu['trouves'] !== ($attendus[$lieu['id']] ?? 0)) {
                 throw new RuntimeException('Nombre de découvertes incorrect pour ' . $lieu['nom']);
             }
             if ($lieu['grotte']) {
-                verifierCarte($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
+                verifierParcours($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
             }
         }
     }
-    verifierCarte(count($rencontres) === 9 && lireCarte($blanc)['visite']['total'] === 0,
+    verifierParcours(count($rencontres) === 9 && lireApi('carte.php', $blanc)['visite']['total'] === 0,
         'Les neuf découvertes de Noir restent séparées de Blanc');
+
+    // Avec les huit Pokémon ordinaires de Blanc, la grotte doit proposer Reshiram.
+    $ordinaires = $bdd->prepare("INSERT INTO decouvertes (visite_id, rencontre_id, pokemon_id)
+        SELECT ?, id, pokemon_id FROM rencontres WHERE actif = 1 AND mode = 'Blanc' AND condition_acces = 0");
+    $ordinaires->execute([$blanc['id']]);
+    $grotte = lireApi('lieu.php?id=5', $blanc);
+    verifierParcours($grotte['rencontre']['pokemon']['nom'] === 'Reshiram'
+        && !$grotte['rencontre']['decouvert'], 'Rencontre légendaire en version Blanc');
 } finally {
     // Ces deux visites sont temporaires. On retire seulement les données créées par le test.
     $retirer = $bdd->prepare('DELETE FROM decouvertes WHERE visite_id = ?');
