@@ -1,49 +1,88 @@
-#etat-scene:empty { margin: 0; }
+/* Le décor occupe la fenêtre. Les commandes restent dans la zone visible. */
 .scene {
-    --rencontre-ombre-au-sol: #20191e;
-    --mode-nuit: #101226;
-    max-width: 1200px;
-    margin: auto;
+    position: relative;
+    height: 100dvh;
+    overflow: clip;
 }
-.scene button { cursor: pointer; border: 0; font: inherit; }
-.scene button:focus-visible { outline: 3px solid #fcab2d; outline-offset: 3px; }
-.scene .paysage { position: relative; aspect-ratio: 3/2; width: min(100%, 96vh); margin: auto; overflow: hidden; }
-#decor { display: block; width: 100%; height: 100%; position: absolute; }
-#retour-carte { position: absolute; top: 4%; left: 3%; padding: 8px 12px; color: #332719; background: #fff3d4; }
-.scene .rencontre {
+#decor {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.scene.nuit.sans-nuit #decor { filter: brightness(.58) saturate(.85) hue-rotate(15deg); }
+#exploration:has(#carte:not([hidden])) .depuis-lieu { display: none; }
+#exploration:has(#scene:not([hidden])) .barre-visite {
+    position: absolute;
+    top: 3.75dvh;
+    left: 2.5%;
+}
+.barre-visite .retour-carte { --fond: url("../images/interface/carte.svg"); width: 12.22vw; }
+.barre-visite .retour-carte::before { background-image: url("../images/interface/fleche-carte.svg"); }
+.barre-visite .mes-notes { --fond: url("../images/interface/mes-notes.svg"); width: 15.55vw; }
+.barre-visite .mes-notes::before { background-image: url("../images/interface/crayon.webp"); width: 3.3em; height: 2.8em; }
+.barre-visite .signaler { --fond: url("../images/interface/signaler.svg"); width: 20.83vw; }
+.barre-visite .signaler::before { background-image: url("../images/interface/drapeau.svg"); width: 2.91em; height: 2.91em; }
+.barre-visite .signaler { font-size: clamp(10px, .764vw, 17px); }
+
+.panneau-lieu {
+    z-index: 1;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 27.5%;
+    margin: 3.75vh 2.5% 0 0;
+    background: url("../images/interface/description.svg") center / 100% 100% no-repeat;
+    padding: 1.11vw 1.67vw;
+}
+.panneau-lieu:has([aria-expanded="true"]) { background-image: url("../images/interface/description-ouverte.svg"); }
+#deplier {
+    position: relative;
+    display: grid;
+    gap: clamp(7px, .833vw, 18px);
+    width: 100%;
+    text-align: left;
+    line-height: 1.1;
+}
+/* Annuler la marge réservée aux étiquettes des fiches du Pokédex. */
+.scene .etiquette {
+    margin: 0;
+    font-size: clamp(11px, .833vw, 18px);
+    padding: .35em .72em;
+}
+#deplier .etiquette { text-transform: uppercase; }
+#nom-lieu { font-size: 1.389vw; padding-right: 2.3vw; overflow-wrap: anywhere; }
+#deplier::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 2.22vw;
+    height: 2.22vw;
+    background: var(--mode-nuit) url("../images/interface/plus.svg") center / contain no-repeat;
+    border-radius: 2px;
+}
+#deplier[aria-expanded="true"]::after { background-image: url("../images/interface/moins.svg"); }
+#description {
+    margin-top: var(--espace-md);
+    line-height: 1.6;
+    max-height: 35vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+.rencontre {
     --largeur: 24%;
     --pied: 90%;
     --ombre: 64%;
     position: absolute;
     left: 50%;
     top: 50%;
-    width: var(--largeur);
-    min-width: 44px;
-    padding: 0;
-    background: none;
+    width: min(var(--largeur), 65dvh);
     transform: translate(-50%, -50%);
     isolation: isolate;
 }
-.scene .rencontre img { display: block; width: 100%; }
-.scene .rencontre:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 6px white); }
-.scene .informations { padding: 16px; background: #fff3d4; color: #332719; }
-#guide-scene:not([hidden]) {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #b8781d;
-    overflow-wrap: anywhere;
-}
-#portrait-guide { width: clamp(54px, 9vw, 100px); flex: none; }
-#replique { margin: 4px 0; }
-#dialogue { padding: 8px 0; background: none; color: #7e3020; text-decoration: underline; }
-
-#nom-lieu { margin: 0; font-size: 1.4rem; }
-#deplier { padding: 8px 0; background: none; text-decoration: underline; color: #7e3020; }
-
-.scene .rencontre::before {
+.rencontre img { display: block; width: 100%; image-rendering: pixelated; }
+.rencontre::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -58,7 +97,8 @@
     mix-blend-mode: multiply;
     z-index: -1;
 }
-.scene.nuit .rencontre::before { background: var(--mode-nuit); opacity: .7; }
+.nuit .rencontre::before { background: var(--mode-nuit); opacity: .7; }
+.rencontre:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 4px var(--papier-reflet)); }
 /* Placement et ombres des planches Unys. Les nouveaux visuels restent centrés. */
 .scene[data-decor="foret-jour"] .rencontre { left: 52.3%; top: 46%; --largeur: 26.4%; --angle: 9deg; }
 .scene[data-decor="foret-nuit"] .rencontre { left: 41%; top: 42%; --largeur: 25.5%; --pied: 104%; --ombre: 45%; }
@@ -69,3 +109,79 @@
 .scene[data-decor="volucite-jour"] .rencontre { left: 23.7%; top: 48%; --largeur: 18.5%; --pied: 110%; }
 .scene[data-decor="volucite-nuit"] .rencontre { left: 61%; top: 54%; --largeur: 30%; --angle: 14deg; }
 .scene[data-decor^="grotte-"] .rencontre { top: 43%; --largeur: 38%; --angle: 7deg; }
+
+/* Toute la bulle est cliquable lorsque le guide propose une seconde réplique. */
+.scene .guide { width: 50.07%; margin: 0 0 3.23vh 2.22%; }
+.scene .guide > img { width: 27.18%; image-rendering: pixelated; }
+.scene .bulle { margin: 0 0 min(2.8vw, 3dvh) -2.35vw; }
+.scene .parole { max-height: 25dvh; }
+#dialogue::before {
+    content: "";
+    display: block;
+    border: .4em solid transparent;
+    border-left: .52em solid var(--texte-accent-rouge);
+    margin-left: .55em;
+}
+#dialogue::after { content: ""; position: absolute; inset: 0; }
+.bulle:has(#dialogue:focus-visible) { outline: 3px solid var(--focus); }
+#exploration #message-lieu { font-size: .85em; }
+
+@media (max-width: 1350px) {
+    .barre-visite .depuis-lieu { font-size: 1vw; }
+    .barre-visite .signaler { font-size: .84vw; }
+    .barre-visite .outil { padding-inline: .5vw; }
+}
+@media (max-width: 1100px) {
+    .barre-visite .depuis-lieu { font-size: 10px; }
+    .barre-visite .signaler { font-size: 9px; }
+    .barre-visite .depuis-lieu::before { width: 1.6em; height: 1.6em; }
+    .scene .guide { width: 65%; }
+    .scene .guide > img { width: 20%; }
+    #nom-lieu { font-size: max(11px, 1.389vw); }
+    .panneau-lieu { padding: 12px 16px; }
+}
+@media (max-width: 930px) {
+    #exploration:has(#scene:not([hidden])) .barre-visite {
+        top: 2dvh;
+        left: 2%;
+        width: 96%;
+        justify-content: space-between;
+    }
+    .barre-visite .depuis-lieu { width: auto; flex: 1; }
+    .barre-visite .signaler { flex: 1.6; }
+    .panneau-lieu { margin: calc(3dvh + 47px) 2% 0 0; width: max(220px, 32%); }
+    #deplier::after { width: 18px; height: 18px; }
+    #nom-lieu { padding-right: 22px; }
+    .scene .bulle { margin-bottom: 0; }
+    .scene .parole { padding: 12px 14px 8px; }
+}
+@media (max-width: 580px) and (orientation: portrait) {
+    #exploration:has(#scene:not([hidden])) .barre-visite {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 4px;
+    }
+    .barre-visite .moment { width: 100%; }
+    .panneau-lieu { margin-top: calc(3dvh + 96px); width: 96%; }
+    #deplier { display: flex; align-items: center; gap: 8px; }
+    #deplier::after { bottom: 50%; transform: translateY(50%); }
+    #deplier .etiquette { font-size: 8px; }
+    .scene .guide { width: calc(95% - 48px); }
+    .scene .guide > img { width: 21%; }
+    .scene .parole { font-size: 9px; }
+}
+@media (max-aspect-ratio: 6/5) {
+    .scene[data-decor] .rencontre {
+        width: min(78vw, 42dvh);
+        top: 53%;
+        left: 50%;
+    }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .scene .guide { width: 72%; }
+    .scene .guide > img { width: 14%; }
+    .scene .parole { font-size: 8px; }
+    .scene .moment { font-size: 9px; }
+    .panneau-lieu { width: max(29%, 175px); padding: 9px 12px; }
+    .scene[data-decor] .rencontre { width: min(var(--largeur), 46dvh); top: 47%; }
+}
