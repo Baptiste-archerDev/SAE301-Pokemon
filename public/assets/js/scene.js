@@ -55,12 +55,12 @@ export async function afficherLieu(donnees, observer) {
     try {
         await Promise.all([fond.decode(), pokemon.decode()]);
     } catch {
-        if (numero === demande) {
-            element('message-visite').textContent = 'Image indisponible. Réessaie.';
-            element('erreur-visite').showModal();
-            etat.textContent = '';
-        }
-        return false;
+        if (numero !== demande) return false;
+        etat.textContent = '';
+        if (!scene.hidden) element('retour-carte').click();
+        const erreur = new Error('Impossible de charger les images du lieu.');
+        erreur.image = true;
+        throw erreur;
     }
     if (numero !== demande) return false;
 

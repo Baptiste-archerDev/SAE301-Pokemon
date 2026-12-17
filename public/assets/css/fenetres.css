@@ -188,7 +188,7 @@ button.papier:where(:disabled) {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    width: 572px;
+    width: min(572px, 42vw);
     max-height: calc(100dvh - 2 * var(--espace-md));
     padding: 18px 16px 11px;
     font-family: var(--police-jeu);
@@ -474,7 +474,7 @@ button.papier:where(:disabled) {
 
 /* Depuis un lieu, conserver uniquement son décor derrière le portrait. */
 #fiche.depuis-scene::backdrop { background: transparent; }
-#exploration:has(#fiche.depuis-scene[open]) :is(.barre-visite, #scene > :not(#decor), #ouvrir-pokedex) {
+#exploration:has(#fiche[open]) :is(.barre-visite, #scene > :not(#decor), #ouvrir-pokedex, #carte .guide, .parchemin, .repere, #info-grotte) {
     visibility: hidden;
 }
 
@@ -1418,3 +1418,42 @@ button.papier:where(:disabled) {
     }
 }
 
+
+/* En paysage, garder les actions dans la fenêtre et faire défiler les notes séparément. */
+@media (orientation: landscape) and (max-height: 740px) {
+    #journal, #signalement {
+        min-height: 0;
+        max-height: 96dvh;
+        padding: clamp(14px, 4dvh, 30px) 6vw;
+        font-size: 10px;
+    }
+    #journal h2, #signalement h2 {
+        font-size: clamp(13px, 4dvh, 20px);
+        padding-right: 36px;
+    }
+    .fenetre .fermer { top: 4px; right: 12px; }
+    #sous-titre-note, #lieu-signale {
+        font-size: 10px;
+        margin: 8px 0;
+        padding: 5px 8px;
+    }
+    .fenetre label { margin: 0; }
+    #texte-note, #probleme {
+        min-height: 48px;
+        height: clamp(52px, 20dvh, 150px);
+        margin: 4px 0 0;
+        font-size: 11px;
+        line-height: 24px;
+        padding: 0 8px;
+        resize: none;
+    }
+    #texte-note {
+        background: repeating-linear-gradient(transparent 0 23px, var(--papier-lignes) 23px 24px);
+    }
+    #journal .actions, #signalement .actions { margin-top: 8px; gap: 6px; }
+    .fenetre .actions .papier { min-height: 40px; height: auto; font-size: 10px; padding: 6px 12px; }
+    .fenetre .aide, .fenetre .erreur { font-size: 9px; margin-top: 4px; }
+    #mes-observations { margin-top: 6px; }
+    #mes-observations ol { max-height: max(42px, 40dvh - 76px); overflow-y: auto; }
+    #liste-types { max-height: max(78px, 94dvh - 220px); }
+}

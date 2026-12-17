@@ -5,12 +5,18 @@ const enCours = new Map();
 
 // Dans les lieux, les WebP de repos bouclent sans survol.
 // Si le sprite est absent ou si les animations sont réduites, garder l'image de l'API.
-export function animerDansLieu(image, source) {
+const retours = new WeakMap();
+
+export function animerDansLieu(image, source, action = 'repos', duree = 0) {
+    clearTimeout(retours.get(image));
     image.dataset.original = source;
     const nom = source.match(/(?:^|\/)(?:compagnons|pokemons)\/([a-z-]+)\.webp$/);
     const fichier = nom && !reduire.matches
-        ? '/assets/images/animations/' + nom[1] + '-repos.webp'
+        ? '/assets/images/animations/' + nom[1] + '-' + action + '.webp'
         : source;
+    if (duree && !reduire.matches) {
+        retours.set(image, setTimeout(() => animerDansLieu(image, source), duree));
+    }
     if (image.getAttribute('src') === fichier) return;
     image.onerror = () => {
         if (image.getAttribute('src') !== source) image.src = source;

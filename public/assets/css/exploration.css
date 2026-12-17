@@ -298,4 +298,15 @@
     .bulle:has(#suite-carte:not([hidden])) .parole { padding: 10px 19px 6px 9px; font-size: 8px; }
 }
 #portrait-carte { image-rendering: pixelated; }
-#nom-guide-carte { font-size: clamp(10px, .833vw, 18px); padding: .35em .72em; }
+.carte .guide .etiquette { font-size: clamp(10px, .833vw, 18px); padding: .35em .72em; }
+
+/* L'étoile reste au-dessus du bouton qui couvre la bulle. */
+.guide .etiquette { z-index: 1; }
+.guide .etoile {
+    position: relative;
+    margin-left: .35em;
+    color: var(--papier-reflet);
+    font: bold 18px/1 sans-serif;
+    min-width: 24px;
+}
+.etoile::before { content: ""; position: absolute; inset: -5px 0; }

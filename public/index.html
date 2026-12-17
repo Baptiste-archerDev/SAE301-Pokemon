@@ -55,10 +55,11 @@
             <button type="button" id="annuler-visite">Annuler</button>
         </dialog>
 
-        <dialog id="erreur-visite" aria-labelledby="message-visite">
-            <p id="message-visite"></p>
-            <form method="dialog"><button>Fermer</button></form>
-        </dialog>
+        <div id="erreur-visite" hidden>
+            <span id="message-visite" role="alert"></span>
+            <button type="button" id="reessayer">Réessayer</button>
+            <button type="button" id="fermer-alerte" aria-label="Fermer le message">×</button>
+        </div>
 
         <section id="selection" class="ecran selection" hidden aria-labelledby="titre-choix">
             <span class="logo" role="img" aria-label="PokéSafari"></span>
@@ -108,7 +109,9 @@
                 <div id="guide-scene" class="guide" hidden>
                     <img id="portrait-guide" alt="" hidden>
                     <div class="bulle">
-                        <span class="etiquette" id="nom-guide"></span>
+                        <span class="etiquette"><span id="nom-guide"></span>
+                            <button type="button" class="etoile" hidden>★</button>
+                        </span>
                         <div class="parole">
                             <span id="replique" aria-live="polite"></span>
                             <button type="button" id="dialogue" aria-controls="replique" hidden></button>
@@ -141,8 +144,10 @@
               <div class="guide">
                 <img id="portrait-carte" alt="">
                 <div class="bulle">
-                  <span class="etiquette" id="nom-guide-carte"></span>
-                  <p class="parole" id="conseil-carte"></p>
+                  <span class="etiquette"><span id="nom-guide-carte"></span>
+                    <button type="button" class="etoile" hidden>★</button>
+                  </span>
+                  <p class="parole" id="conseil-carte" aria-live="polite"></p>
                   <button type="button" id="suite-carte" aria-label="Revenir au conseil du compagnon" hidden></button>
                 </div>
               </div>
