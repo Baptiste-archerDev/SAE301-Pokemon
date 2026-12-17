@@ -1,4 +1,5 @@
 import { trouver, tous, requete, modele } from './outils-admin.js';
+import { montrerSignalements, montrerStatistiques } from './suivi-admin.js';
 
 const jeton = trouver('meta[name=jeton]').content;
 const navigation = tous('aside nav a');
@@ -357,6 +358,13 @@ for (const dialogue of tous('dialog')) {
     });
 }
 
+async function traiterSignalement(id, statut) {
+    await envoyer('signalements.php', { id, statut }, async resultat => {
+        trouver('#statut').value = resultat.statut;
+        await afficherRubrique();
+        informer(statut === 'VALIDE' ? 'Signalement validé.' : 'Signalement refusé.');
+    });
+}
 async function afficherRubrique() {
     const lien = navigation.find(a => a.hash === location.hash) ?? navigation[0];
     const section = trouver(lien.hash);
@@ -369,17 +377,21 @@ async function afficherRubrique() {
     lien.setAttribute('aria-current', 'page');
     trouver('#titre').textContent = lien.textContent;
     document.title = lien.textContent + ' · Administration PokéSafari';
+    trouver('#aide-signaux').hidden = rubrique !== 'signalements';
     trouver('#titre').focus({ preventScroll: true });
     window.scrollTo(0, 0);
     const minuterie = setTimeout(() => { if (tour === chargement) informer('Chargement…'); }, 220);
     try {
-        const route = 'contenus.php';
+        const route = rubrique === 'statistiques' ? 'statistiques.php'
+            : rubrique === 'signalements' ? 'signalements.php?statut=' + trouver('#statut').value : 'contenus.php';
         const resultat = await api(route);
         if (tour !== chargement) return;
         if (resultat.lieux) donnees = resultat;
         if (rubrique === 'lieux') afficherLieu();
         if (rubrique === 'rencontres') afficherRencontres();
         if (rubrique === 'fiches') afficherFiches();
+        if (rubrique === 'statistiques') montrerStatistiques(resultat);
+        if (rubrique === 'signalements') montrerSignalements(resultat.signalements, traiterSignalement);
         section.hidden = false;
         informer('');
     } catch (probleme) {
@@ -391,6 +403,7 @@ async function afficherRubrique() {
         clearTimeout(minuterie);
     }
 }
+trouver('#statut').addEventListener('change', afficherRubrique);
 trouver('#recharger').addEventListener('click', afficherRubrique);
 window.addEventListener('hashchange', () => {
     if (location.hash !== '#titre') afficherRubrique();
