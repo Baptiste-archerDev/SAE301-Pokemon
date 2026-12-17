@@ -1,0 +1,169 @@
+/* Choix du compagnon : les couleurs et les socles suivent le type actif. */
+.selection { font: var(--paragraphes-exploration-12); line-height: 1.55; }
+.selection *, .selection *::before { box-sizing: border-box; }
+.selection h1, .selection p { margin: 0; font-weight: normal; }
+.selection img { display: block; max-width: 100%; }
+.selection .sprite { object-fit: contain; image-rendering: pixelated; }
+:where(.selection) button {
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.selection button:focus-visible { outline: 3px solid var(--papier-reflet); outline-offset: 2px; }
+.apercu { grid-column: 1; }
+.precedent { grid-column: 2; }
+.vedette { grid-column: 3; }
+.suivant { grid-column: 4; }
+.droite { grid-column: 5; }
+.carrousel > button { grid-row: 1; }
+.choisir, .versions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espace-sm);
+    padding: 8px 14px;
+    color: var(--texte-encre);
+    background: center / 100% 100% no-repeat var(--fond, url("../images/interface/versions.svg"));
+    line-height: 1.4;
+    text-align: center;
+}
+:is(.choisir, .versions):hover, .chevron:hover { filter: brightness(1.07) drop-shadow(0 3px 0 #472f1f66); }
+:is(.choisir, .versions):active, .chevron:active { transform: translateY(2px); }
+/* Choix du compagnon. Le socle et les commandes partagent les mêmes axes. */
+.selection {
+    --sol: url("../images/interface/socle-plante.svg");
+    --fond-choix: linear-gradient(#172e28, #2c5a45 60%, #406950);
+    --ombre: url("../images/interface/ombre-plante.svg");
+    --avant: url("../images/interface/precedent-plante.svg");
+    --apres: url("../images/interface/suivant-plante.svg");
+    --embleme: url("../images/interface/marque-plante.svg");
+    --bas: url("../images/interface/marque-bas-plante.svg");
+    display: grid;
+    grid-template-rows: 14.9% 13.33% 55.83% 1.88% 6.66% auto;
+    text-align: center;
+    height: 100dvh;
+    min-height: max(540px, 48vw);
+    background: var(--sol) center / 100% 100% no-repeat, var(--fond-choix);
+    color: var(--interface-blanc);
+}
+.selection[data-type="Feu"] {
+    --sol: url("../images/interface/socle-feu.svg");
+    --fond-choix: linear-gradient(#432619, #975132 60%, #9b5736);
+    --ombre: url("../images/interface/ombre-feu.svg");
+    --avant: url("../images/interface/precedent-feu.svg");
+    --apres: url("../images/interface/suivant-feu.svg");
+    --embleme: url("../images/interface/marque-feu.svg");
+    --bas: url("../images/interface/marque-bas-feu.svg");
+}
+.selection[data-type="Eau"] {
+    --sol: url("../images/interface/socle-eau.svg");
+    --fond-choix: linear-gradient(#182e42, #386486 60%, #49768e);
+    --ombre: url("../images/interface/ombre-eau.svg");
+    --avant: url("../images/interface/precedent-eau.svg");
+    --apres: url("../images/interface/suivant-eau.svg");
+    --embleme: url("../images/interface/marque-eau.svg");
+    --bas: url("../images/interface/marque-bas-eau.svg");
+}
+.selection .logo { margin: 3.26vw 0 0 4.3vw; }
+.selection h1, .vedette .identite { font-size: 2.22vw; line-height: 1.15; }
+.selection header p { margin-top: 2.15vh; font-size: max(11px, .903vw); }
+.carrousel {
+    display: grid;
+    grid-template-columns: 18.5% 7% 31.8% 7% 18.5%;
+    justify-content: center;
+    align-items: start;
+}
+.apercu, .vedette {
+    height: 100%;
+    display: grid;
+    justify-items: center;
+    grid-template-rows: 38% auto auto;
+    align-content: start;
+}
+.apercu {
+    padding-top: 8.75vh;
+    background: var(--ombre) center 48.24% / 71% 5.23% no-repeat;
+    grid-template-rows: 39% auto auto;
+    text-shadow: 1px 2px 1px #182528, 0 0 5px #182528;
+    font-size: max(12px, .903vw);
+}
+.carrousel .sprite[src*="/animations/"], .carrousel .sprite[src*="/compagnons/"] { transform: scale(1.07); }
+.apercu .sprite { height: 100%; opacity: .82; }
+.apercu:hover .sprite, .apercu:focus-visible .sprite { opacity: 1; }
+.identite { display: flex; align-items: center; gap: .5em; }
+.identite img { width: 1.18em; }
+.apercu .identite { margin-top: 3.2vh; }
+.apercu small { line-height: 1.65; font-size: max(9px, .63vw); }
+.vedette { grid-template-rows: 68% 13.8% auto auto; }
+.vedette .sprite { grid-row: 1; align-self: end; height: 99%; max-height: 28vw; }
+.vedette .identite { grid-row: 3; gap: .36em; }
+.vedette .identite img { width: .94em; }
+.vedette small { grid-row: 4; margin-top: 1.15vh; font-size: max(12px, .83vw); }
+.chevron {
+    margin-top: 16.4vh;
+    width: max(44px, 3.89vw);
+    aspect-ratio: 1;
+    background: center / contain no-repeat;
+    justify-self: center;
+}
+.precedent { background-image: var(--avant); }
+.suivant { background-image: var(--apres); }
+.choisir {
+    --fond: url("../images/interface/choisir.svg");
+    grid-row: 5;
+    width: max(310px, 30.55vw);
+    justify-self: center;
+    font-size: clamp(12px, 1.11vw, 24px);
+    min-height: 44px;
+}
+.versions::before {
+    content: "";
+    width: 1.2em;
+    height: 1.2em;
+    background: url("../images/interface/fleche-carte.svg") center / contain no-repeat;
+}
+.versions {
+    position: absolute;
+    bottom: 4.58%;
+    left: 3.61%;
+    width: max(165px, 15.49%);
+    height: max(44px, 5.83%);
+    font-size: max(11px, .83vw);
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 619px) {
+    .noir .dragon { width: 230%; top: max(225px, 33%); left: -40%; }
+    .reprendre { right: 5%; bottom: 4%; max-width: 90%; font-size: min(3.1vw, 14px); background: var(--mode-nuit); padding: 8px 12px; }
+    .selection { min-height: 560px; grid-template-rows: 13% 17% 53% 1% 7% auto; }
+    .selection .logo { width: min(56vw, 240px); margin: 18px auto 0; }
+    .selection h1 { font-size: min(4.45vw, 26px); }
+    .selection header p { font-size: clamp(10px, 2.7vw, 14px); margin: 16px 6%; }
+    .carrousel { grid-template-columns: 22% 12% 32% 12% 22%; position: relative; }
+    .vedette { grid-template-rows: 68% 12% auto auto; }
+    .vedette .sprite { max-width: 118%; max-height: 46vw; }
+    .vedette .identite { font-size: min(5vw, 25px); white-space: nowrap; }
+    .vedette .identite, .vedette small { width: max-content; }
+    .vedette, .apercu { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+    .apercu { padding-top: 0; grid-template-rows: 50% auto auto; background-position: center 50%; }
+    .apercu .sprite { width: 93%; height: auto; align-self: end; }
+    .apercu .identite { font-size: min(2vw, 12px); margin-top: 1.5vh; }
+    .apercu .identite img { display: none; }
+    .chevron { max-width: 100%; min-height: 44px; }
+    .chevron { margin-top: min(8vh, 14vw); z-index: 1; }
+    .choisir { width: min(90%, 400px); }
+    .versions { height: 42px; left: 50%; transform: translateX(-50%); bottom: 1%; }
+    .versions:active { transform: translate(-50%, 2px); }
+}
+@media (min-width: 620px) and (max-width: 960px) and (min-aspect-ratio: 7/5) {
+    .selection { min-height: 340px; grid-template-rows: 9% 16% 57% 4% 11% auto; }
+    .selection .logo { margin-top: 10px; max-width: 17vw; }
+    .selection h1, .vedette .identite { font-size: min(2.4vw, 4.4vh); }
+    .selection header p { margin-top: 8px; font-size: 10px; }
+    .apercu { font-size: 10px; }
+    .vedette small { font-size: 10px; margin-top: 4px; }
+    .versions { height: 40px; width: 128px; bottom: 3%; }
+    .choisir { min-height: 40px; font-size: 11px; }
+}
