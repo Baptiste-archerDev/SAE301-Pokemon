@@ -45,3 +45,17 @@ Voici un élément du tableau `lieux` prévu pour la carte, après le choix du c
     "trouves": 0
 }
 ```
+
+## Lancer tous les tests PHP en local
+
+Prépare une base MySQL locale réservée aux essais, par exemple `pokesafari_test`. Importe une seule fois `sql/schema.sql` puis `sql/donnees-test.sql` dans cette base vide. Utilise un compte qui a seulement accès à cette base.
+
+Copie `config/exemple.php` hors du dépôt, par exemple dans `../recette.php`, puis renseigne les paramètres de cette base. Utilise PHP 8.4 avec PDO MySQL, mbstring et DOM. Libère le port 8032 avant de lancer cette commande depuis la racine du dépôt.
+
+```sh
+php scripts/recette-locale.php ../recette.php
+```
+
+Le script accepte une base locale dont le nom finit par `_test`. Il vérifie la base ouverte, démarre un serveur sur `127.0.0.1:8032` avec `public/` comme racine, puis exécute les tests PHP, y compris le contrôle complet de l’administration. Il arrête son serveur à la fin. Un code de sortie différent de zéro indique un problème.
+
+Les tests créent des données temporaires. Ne les lance pas sur la base des visiteurs. La vérification HTTPS de l’hébergement reste à faire séparément.

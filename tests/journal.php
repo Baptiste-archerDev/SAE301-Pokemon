@@ -56,6 +56,15 @@ $parties = [];
 foreach (['A', 'B'] as $nom) {
     $jeton = bin2hex(random_bytes(32));
     $id = $depot->creer(hash('sha256', $jeton), ModeJeu::Noir);
+    // Même si un test échoue, on retire seulement la visite créée ici et ses messages.
+    register_shutdown_function(function () use ($bdd, $id, $jeton): void {
+        $empreinte = hash('sha256', $jeton);
+        $bdd->prepare('DELETE FROM observations WHERE visite_id = ?')->execute([$id]);
+        $bdd->prepare('DELETE FROM signalements WHERE visite_id = ?')->execute([$id]);
+        $bdd->prepare('DELETE FROM visites WHERE id = ? AND empreinte_visite = ?')
+            ->execute([$id, $empreinte]);
+    });
+
     $visite = $depot->trouver($id, hash('sha256', $jeton));
     $visite->tirerShiny(fn(int $min, int $max) => $max);
     $visite->choisir($visite->presente()['choix'][0]['id']);
