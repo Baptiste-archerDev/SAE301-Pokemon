@@ -158,4 +158,16 @@ class DepotVisites extends Depot
         }
         return new Anecdote((int) $ligne['id'], $ligne['texte'], $lieu->id, $compagnon->id);
     }
+
+    public function decouvrir(Visite $visite, Rencontre $rencontre): Decouverte
+    {
+        // On retrouve le Pokémon à partir de la rencontre vérifiée sur le serveur.
+        $this->executer(
+            'INSERT INTO decouvertes (visite_id, rencontre_id, pokemon_id) VALUES (?, ?, ?)',
+            [$visite->id, $rencontre->id, $rencontre->pokemon->id]
+        );
+
+        $id = (int) $this->bdd->lastInsertId();
+        return new Decouverte($id, new DateTime('now', new DateTimeZone('UTC')), $rencontre);
+    }
 }
