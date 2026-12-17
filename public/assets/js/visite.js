@@ -419,3 +419,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initialiserVisite();
   initialiserJournal();
 });
+
+
+import { activerAnimations } from './animations.js';
+
+
+  activerAnimations();
