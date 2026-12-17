@@ -10,8 +10,21 @@
 .scene .paysage { position: relative; aspect-ratio: 3/2; width: min(100%, 96vh); margin: auto; overflow: hidden; }
 #decor { display: block; width: 100%; height: 100%; position: absolute; }
 #retour-carte { position: absolute; top: 4%; left: 3%; padding: 8px 12px; color: #332719; background: #fff3d4; }
-.scene .rencontre { padding: 0; background: none; min-width: 44px; }
-.scene .rencontre img { display: block; }
+.scene .rencontre {
+    --largeur: 24%;
+    --pied: 90%;
+    --ombre: 64%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--largeur);
+    min-width: 44px;
+    padding: 0;
+    background: none;
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+}
+.scene .rencontre img { display: block; width: 100%; }
 .scene .rencontre:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 6px white); }
 .scene .informations { padding: 16px; background: #fff3d4; color: #332719; }
 #guide-scene:not([hidden]) {
@@ -30,18 +43,6 @@
 #nom-lieu { margin: 0; font-size: 1.4rem; }
 #deplier { padding: 8px 0; background: none; text-decoration: underline; color: #7e3020; }
 
-.scene .rencontre {
-    --largeur: 24%;
-    --pied: 90%;
-    --ombre: 64%;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--largeur);
-    transform: translate(-50%, -50%);
-    isolation: isolate;
-}
-.scene .rencontre img { width: 100%; }
 .scene .rencontre::before {
     content: "";
     position: absolute;
