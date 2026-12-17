@@ -1,3 +1,5 @@
+import { afficherLieu } from './scene.js';
+
 // Le même lieu produit une épingle et une ligne de la liste.
 function afficherCarte(lieux, ordinaires, choisirLieu) {
     const plan = document.querySelector('#plan');
@@ -59,7 +61,7 @@ function envoyerVisite(donnees) {
   });
 }
 
-function initialiserVisite(choisirLieu) {
+function initialiserVisite() {
   const accueil = $('#accueil');
   const selection = $('#selection');
   const exploration = $('#exploration');
@@ -112,25 +114,33 @@ function initialiserVisite(choisirLieu) {
     $('.carte-compagnon', liste).focus();
   }
 
-  function afficherVisite(visite) {
-    accueil.hidden = true;
-    // On peut reprendre une visite avant même d'avoir choisi son compagnon.
+  function choisirLieu(lieu) {
+    executer(async () => {
+      // Le serveur vérifie aussi le verrou de la grotte.
+      const scene = await appelApi('api/lieu.php?id=' + lieu.id);
+      await afficherLieu(scene);
+    });
+  }
+
+  async function afficherVisite(visite) {
     if (!visite.compagnon) {
+      accueil.hidden = true;
       afficherChoix(visite);
       return;
     }
 
+    // Conserver l’écran précédent si la carte ne peut pas être chargée.
+    const carte = await appelApi('api/carte.php');
+    const progression = carte.visite;
+    afficherCarte(carte.lieux, progression.ordinaires, choisirLieu);
+    $('#carte').classList.toggle('nuit', progression.moment === 'Nuit');
+    accueil.hidden = true;
     selection.hidden = true;
     exploration.hidden = false;
     const bilan = $('#bilan-visite');
-    bilan.textContent = 'Version ' + visite.mode + ' · ' + visite.compagnon.nom
-      + ' · Pokémon découverts : ' + visite.total;
+    bilan.textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
+      + ' · Pokémon découverts : ' + progression.total;
     bilan.focus();
-
-    // Les destinations seront disponibles quand la carte sera reliée à l'API.
-    if (Array.isArray(visite.lieux)) {
-      afficherCarte(visite.lieux, visite.ordinaires, choisirLieu);
-    }
   }
 
   // Au chargement, on vérifie seulement si une reprise est possible.
@@ -154,7 +164,7 @@ function initialiserVisite(choisirLieu) {
     executer(async () => {
       const visite = await envoyerVisite({ action: 'nouvelle', mode, memoriser });
       garderAcces(visite);
-      afficherVisite(visite);
+      await afficherVisite(visite);
     });
   }
 
@@ -166,7 +176,7 @@ function initialiserVisite(choisirLieu) {
     try {
       const visite = await envoyerVisite({ action: 'reprendre' });
       garderAcces(visite);
-      afficherVisite(visite);
+      await afficherVisite(visite);
     } catch (erreur) {
       if (erreur.statut === 401) reprendre.hidden = true;
       throw erreur;
@@ -175,7 +185,7 @@ function initialiserVisite(choisirLieu) {
 
   confirmer.onclick = () => executer(async () => {
     const visite = await envoyerVisite({ action: 'confirmer', compagnon_id: compagnonId });
-    afficherVisite(visite);
+    await afficherVisite(visite);
   });
 
   retour.onclick = () => executer(async () => {
