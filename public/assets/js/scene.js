@@ -12,7 +12,7 @@ function reglerDescription(ouverte) {
 }
 
 // Les répliques viennent de la visite, sans recopier les textes du serveur.
-function afficherGuide(compagnon, anecdote, conseil, decouvert) {
+export function afficherGuide(compagnon, anecdote, conseil, decouvert) {
     const guide = element('guide-scene');
     const bouton = element('dialogue');
     guide.hidden = !compagnon || (!anecdote && !conseil);
@@ -88,5 +88,6 @@ element('retour-carte').onclick = () => {
     etat.textContent = '';
     const carte = element('carte');
     if (carte) carte.hidden = false;
-    origine?.focus();
+    // Après un ajout, la carte contient de nouveaux boutons avec les mêmes identifiants.
+    (element(origine?.id) || origine)?.focus();
 };

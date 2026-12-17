@@ -59,21 +59,50 @@ function iconeType(type) {
 
 // ---------- Fiche Pokémon ----------
 
-function ouvrirFiche(pokemon) {
+export function ouvrirFiche(pokemon, scene = null, actualiser = null) {
     const article = modele('fiche');
     const ajouter = $('.ajouter', article);
     for (const element of $$('[data-majuscules]', article)) ecrireEnMajuscules(element);
-    fermerFiche.textContent = 'Au Pokédex';
+    fermerFiche.textContent = scene ? 'Revenir au lieu' : 'Au Pokédex';
+    if (scene) declencheur = $('#rencontre');
     $('.miniature', article).src = pokemon.image;
     $('.portrait', ficheDialog).src = pokemon.image;
     ecrireEnMajuscules($('.etiquette', article), 'N° ' + pokemon.numero + ' · ' + pokemon.types.join(' / '));
     $('h2', article).textContent = pokemon.nom;
     $('.texte-fiche', article).textContent = pokemon.description;
-    // Ouverte depuis le Pokédex : la fiche est forcément déjà découverte
-    $('.icone', ajouter).src = 'assets/images/interface/icone-valide.svg';
-    ecrireEnMajuscules($('[data-majuscules]', ajouter), 'Déjà découvert');
-    ajouter.classList.add('valide');
-    ajouter.disabled = true;
+    function marquerDecouvert() {
+        $('.icone', ajouter).src = 'assets/images/interface/icone-valide.svg';
+        ecrireEnMajuscules($('[data-majuscules]', ajouter), 'Déjà découvert');
+        ajouter.classList.add('valide');
+        ajouter.disabled = true;
+    }
+
+    if (!scene || scene.rencontre.decouvert) {
+        marquerDecouvert();
+    } else {
+        ajouter.onclick = async () => {
+            if (ajouter.disabled) return;
+            ajouter.disabled = true;
+            const erreur = $('.erreur', article);
+            erreur.textContent = '';
+            let ajout;
+            try {
+                ajout = await appelApi('api/decouvertes.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ lieu_id: scene.lieu.id, rencontre_id: scene.rencontre.id })
+                });
+            } catch (e) {
+                erreur.textContent = e.statut ? e.message : 'Connexion interrompue. Réessaie.';
+                ajouter.disabled = false;
+                return;
+            }
+            // Le serveur confirme aussi les doublons, sans incrémenter le compteur.
+            scene.rencontre.decouvert = true;
+            marquerDecouvert();
+            if (!panneau.hidden) charger();
+            await actualiser(ajout);
+        };
+    }
     $('.details-fiche', ficheDialog).replaceChildren(article);
     ficheDialog.showModal();
     fermerFiche.focus();
@@ -83,7 +112,7 @@ fermerFiche.addEventListener('click', () => ficheDialog.close());
 
 ficheDialog.addEventListener('close', () => {
     // Retour à la case qui a ouvert la fiche, sinon au bouton du Pokédex
-    const cible = declencheur?.isConnected && !panneau.hidden ? declencheur : ouvrir;
+    const cible = declencheur?.isConnected && !declencheur.closest('[hidden]') ? declencheur : ouvrir;
     declencheur = null;
     cible.focus({ preventScroll: true });
 });
