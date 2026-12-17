@@ -28,7 +28,7 @@ Lance `php tests/testServeur.php` pour simuler les tables manquantes sans connex
 
 Le test utilise uniquement le serveur local et la base de test. Il vérifie les chemins privés, les demandes sans visite et l’accès à l’administration sans session. Pour une adresse inconnue, le serveur PHP local peut renvoyer la page d’accueil. Le test compare alors son contenu à celui de `public/index.html`.
 
-Si la connexion admin est indisponible, relance le test après l’intégration de A3a. Ces essais locaux ne valident pas encore la configuration HTTPS de l’hébergement.
+Pour valider A3a, lance `php tests/testAcces.php --complet` avec l’extension PHP DOM. Ce mode échoue si les pages ou la session manquent. Il vérifie la redirection, les champs du formulaire et le refus des envois sans jeton. Sans cette option, le test signale les fichiers manquants et permet de vérifier les autres accès. Ces essais locaux ne valident pas encore la configuration HTTPS de l’hébergement.
 
 ## Exemple pour la carte
 

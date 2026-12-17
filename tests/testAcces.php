@@ -51,7 +51,29 @@ function testerAcces(string $chemin, int $attendu, string $methode = 'GET', arra
             throw new RuntimeException("Réponse inattendue pour $chemin.");
         }
     }
+    if ($chemin === '/admin/connexion.php' && $attendu === 200) {
+        verifierFormulaireAdmin($texte);
+    }
     return $entetes;
+}
+
+// Le serveur local peut répondre 200 avec la page Noir et Blanc si le formulaire manque.
+function verifierFormulaireAdmin(string $html): void
+{
+    $page = new DOMDocument();
+    $page->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $recherche = new DOMXPath($page);
+    $formulaire = $recherche->query('//form[@action="/admin/connexion.php" and @method="post"]')->item(0);
+    if (!$formulaire) {
+        throw new RuntimeException('Le formulaire de connexion est absent.');
+    }
+
+    foreach (['email' => 'email', 'mot_de_passe' => 'password', 'csrf' => 'hidden'] as $nom => $type) {
+        $champ = $recherche->query(".//input[@name='$nom' and @type='$type']", $formulaire)->item(0);
+        if (!$champ || ($nom === 'csrf' && trim($champ->getAttribute('value')) === '')) {
+            throw new RuntimeException("Champ absent ou incorrect : $nom.");
+        }
+    }
 }
 
 // On vérifie d'abord que le serveur répond bien à la racine du site.
@@ -82,12 +104,24 @@ echo "OK : les sept accès sans visite sont refusés." . PHP_EOL;
 // Tant que la session admin manque, le catalogue doit rester indisponible.
 if (!is_file(__DIR__ . '/../src/Services/SessionAdmin.php')) {
     testerAcces('/admin/', 503);
-    echo "À refaire après A3a : la connexion admin est indisponible." . PHP_EOL;
+    echo "Test incomplet : session admin absente." . PHP_EOL;
+    exit(in_array('--complet', $argv, true) ? 1 : 0);
 } else {
     $entetes = testerAcces('/admin/', 302);
     if (!in_array('Location: /admin/connexion.php', $entetes, true)) {
         throw new RuntimeException('La page admin doit renvoyer vers la connexion.');
     }
+    // La session peut être intégrée avant les deux pages de connexion.
+    if (!is_file(__DIR__ . '/../public/admin/connexion.php')
+        || !is_file(__DIR__ . '/../public/admin/deconnexion.php')) {
+        echo "Test incomplet : pages admin manquantes. Relance le test après A3a." . PHP_EOL;
+        exit(in_array('--complet', $argv, true) ? 1 : 0);
+    }
+
     testerAcces('/admin/connexion.php', 200);
+    // Sans jeton, aucun formulaire ne doit être accepté.
+    testerAcces('/admin/connexion.php', 403, 'POST');
+    testerAcces('/admin/deconnexion.php', 403, 'POST');
+    testerAcces('/admin/deconnexion.php', 405);
     echo "OK : sans session, on arrive sur la page de connexion." . PHP_EOL;
 }
