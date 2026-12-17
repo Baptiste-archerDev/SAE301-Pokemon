@@ -22,6 +22,14 @@ Un avertissement sur GD indique que l’import WebP de K3 reste à vérifier. Le
 
 Lance `php tests/testServeur.php` pour simuler les tables manquantes sans connexion à MySQL.
 
+## Vérifier les accès en local
+
+À la racine du projet, lance `php -S 127.0.0.1:8032 -t public` puis, dans un autre terminal, `php tests/testAcces.php`. Arrête le serveur avec Ctrl+C après le test.
+
+Le test utilise uniquement le serveur local et la base de test. Il vérifie les chemins privés, les demandes sans visite et l’accès à l’administration sans session. Pour une adresse inconnue, le serveur PHP local peut renvoyer la page d’accueil. Le test compare alors son contenu à celui de `public/index.html`.
+
+Si la connexion admin est indisponible, relance le test après l’intégration de A3a. Ces essais locaux ne valident pas encore la configuration HTTPS de l’hébergement.
+
 ## Exemple pour la carte
 
 Voici un élément du tableau `lieux` prévu pour la carte, après le choix du compagnon et avant la première découverte. Les coordonnées sont des pourcentages. Le champ `trouves` compte les Pokémon déjà découverts dans ce lieu.
