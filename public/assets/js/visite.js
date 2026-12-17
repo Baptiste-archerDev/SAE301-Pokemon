@@ -258,4 +258,159 @@ function initialiserVisite() {
   executer(verifierSauvegarde);
 }
 
-document.addEventListener('DOMContentLoaded', () => initialiserVisite());
+// ---------- Journal privé et signalements du lieu (B3) ----------
+
+// Le lieu affiché et ses notes arrivent avec la scène (événement envoyé par scene.js).
+const vueLieu = { lieu: null, notes: [] };
+// Brouillon de note conservé pour chaque lieu quand on ferme le journal sans enregistrer.
+const brouillons = new Map();
+const formatDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+
+// Même calcul que mb_strlen en PHP : un accent ou un emoji compte pour un caractère.
+function tailleTexte(texte) {
+  return [...texte.trim()].length;
+}
+
+function compter(champ, compteur) {
+  const taille = tailleTexte(champ.value);
+  compteur.textContent = taille + ' / 300';
+  compteur.classList.toggle('trop-long', taille > 300);
+}
+
+function afficherNotes() {
+  const bloc = $('#mes-observations');
+  const liste = $('ol', bloc);
+  bloc.hidden = vueLieu.notes.length === 0;
+  liste.replaceChildren();
+  for (const note of vueLieu.notes) {
+    const ligne = modele('note');
+    const date = $('time', ligne);
+    date.dateTime = note.date;
+    date.textContent = formatDate.format(new Date(note.date));
+    // textContent : le texte du visiteur n'est jamais interprété comme du HTML.
+    $('p', ligne).textContent = note.texte;
+    liste.append(ligne);
+  }
+}
+
+// Le Pokédex ouvert passerait au-dessus de la fenêtre : on le replie d'abord.
+function replierPokedex() {
+  if (!$('#pokedex').hidden) $('#replier').click();
+}
+
+// Vérifie le texte, envoie la requête et garde le texte si l'envoi échoue.
+function preparerFormulaire(dialogue, route, succes) {
+  const formulaire = $('form', dialogue);
+  const champ = formulaire.elements.texte;
+  const compteur = $('output', formulaire);
+  const erreur = $('.erreur', dialogue);
+  let envoiEnCours = false;
+
+  champ.addEventListener('input', () => compter(champ, compteur));
+
+  // Échap ne ferme pas la fenêtre pendant l'envoi.
+  dialogue.addEventListener('cancel', evenement => {
+    if (envoiEnCours) evenement.preventDefault();
+  });
+
+  formulaire.addEventListener('submit', async evenement => {
+    evenement.preventDefault();
+    if (envoiEnCours || !vueLieu.lieu) return;
+    const texte = champ.value.trim();
+    const taille = tailleTexte(texte);
+    if (taille < 1 || taille > 300) {
+      erreur.textContent = 'Écris entre 1 et 300 caractères.';
+      champ.focus();
+      return;
+    }
+
+    erreur.textContent = '';
+    envoiEnCours = true;
+    const boutons = $$('button', dialogue);
+    for (const bouton of boutons) bouton.disabled = true;
+    try {
+      const resultat = await appelApi(route, {
+        method: 'POST',
+        body: JSON.stringify({ lieu_id: vueLieu.lieu.id, texte })
+      });
+      formulaire.reset();
+      compter(champ, compteur);
+      succes(resultat);
+    } catch (probleme) {
+      // Sans réponse du serveur, fetch renvoie une erreur sans statut.
+      erreur.textContent = probleme.statut ? probleme.message : 'Impossible de joindre le serveur. Ton texte est gardé, réessaie.';
+    } finally {
+      envoiEnCours = false;
+      for (const bouton of boutons) bouton.disabled = false;
+    }
+  });
+}
+
+function initialiserJournal() {
+  const journal = $('#journal');
+  const signalement = $('#signalement');
+  const message = $('#message-lieu');
+  const texteNote = $('#texte-note');
+
+  document.addEventListener('lieu-affiche', evenement => {
+    vueLieu.lieu = evenement.detail.lieu;
+    vueLieu.notes = Array.isArray(evenement.detail.notes) ? evenement.detail.notes : [];
+    message.textContent = '';
+  });
+
+  $('#mes-notes').addEventListener('click', () => {
+    if (!vueLieu.lieu) return;
+    replierPokedex();
+    $('#sous-titre-note').textContent = vueLieu.lieu.nom + ' · Observation personnelle';
+    texteNote.value = brouillons.get(vueLieu.lieu.id) || '';
+    $('.erreur', journal).textContent = '';
+    compter(texteNote, $('#taille-note'));
+    afficherNotes();
+    journal.showModal();
+    journal.scrollTop = 0;
+  });
+
+  journal.addEventListener('close', () => {
+    if (vueLieu.lieu) brouillons.set(vueLieu.lieu.id, texteNote.value);
+  });
+
+  $('#signaler').addEventListener('click', () => {
+    if (!vueLieu.lieu) return;
+    replierPokedex();
+    $('#titre-signalement').textContent = 'Signaler un problème';
+    $('#lieu-signale').textContent = vueLieu.lieu.nom;
+    $('#confirmation').hidden = true;
+    $('#formulaire-signalement').hidden = false;
+    $('#probleme').value = '';
+    compter($('#probleme'), $('#taille-signalement'));
+    $('.erreur', signalement).textContent = '';
+    signalement.classList.remove('confirme');
+    signalement.showModal();
+  });
+
+  for (const bouton of $$('[data-fermer]')) {
+    bouton.addEventListener('click', () => bouton.closest('dialog').close());
+  }
+
+  preparerFormulaire(journal, 'api/observations.php', note => {
+    // La note apparaît tout de suite, sans recharger le lieu.
+    vueLieu.notes.unshift(note);
+    brouillons.delete(vueLieu.lieu.id);
+    journal.close();
+    message.textContent = 'Note enregistrée dans ton journal.';
+  });
+
+  preparerFormulaire(signalement, 'api/signalements.php', reponse => {
+    $('#titre-signalement').textContent = 'Signalement envoyé';
+    $('#statut-signalement').textContent = reponse.statut === 'EN_ATTENTE' ? 'En attente' : reponse.statut;
+    $('#formulaire-signalement').hidden = true;
+    $('#confirmation').hidden = false;
+    signalement.classList.add('confirme');
+    requestAnimationFrame(() => $('#confirmation button').focus());
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initialiserVisite();
+  initialiserJournal();
+});

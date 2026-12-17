@@ -79,7 +79,7 @@ body {
 /* Coins « en escalier » pixel-art : --coin = taille de l'encoche */
 .papier,
 .pokedex,
-.ouvrir-pokedex {
+.fenetre {
     --c: var(--coin, 6px);
     --s: calc(var(--c) / 3);
     clip-path: polygon(
@@ -146,19 +146,17 @@ button.papier:where(:disabled) {
 /* ---------- Pokédex replié : icône en bas à droite ---------- */
 
 .ouvrir-pokedex {
-    --coin: 9px;
     position: fixed;
     right: var(--espace-4xl);
     bottom: var(--espace-4xl);
     z-index: 10;
     width: 124px;
-    height: 151px;
+    height: 124px;
     padding: 0;
     border: 0;
     cursor: pointer;
-    clip-path: none;
-    /* Icône Pokédex fournie par l'équipe (194 × 237 px) */
-    background: url('../images/interface/pokedex.webp') center / contain no-repeat;
+    /* Icône pixel « icone_pokedex » du kit UI de la maquette (72 × 72) */
+    background: url('../images/interface/icone-pokedex.svg') center / contain no-repeat;
     image-rendering: pixelated;
 }
 
@@ -645,11 +643,10 @@ button.papier:where(:disabled) {
 
 @media (max-width: 960px), (max-aspect-ratio: 11/10) {
     .ouvrir-pokedex {
-        --coin: 6px;
         right: var(--espace-md);
         bottom: var(--espace-md);
-        width: 54px;
-        height: 66px;
+        width: 64px;
+        height: 64px;
     }
 
     .pokedex {
@@ -829,3 +826,355 @@ button.papier:where(:disabled) {
     padding: 0 var(--espace-sm);
     font: 8px var(--police-jeu);
 }
+
+/* =========================================================
+   Journal privé et signalement du lieu (B3 · P0)
+   Même langage que la fiche : papier, contours pixel en
+   escalier, cartouche bleu nuit et Press Start 2P.
+   ========================================================= */
+
+/* Boutons sous le nom du lieu */
+.commandes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espace-sm);
+    margin-top: var(--espace-md);
+}
+
+.commandes .papier {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espace-xs);
+    min-height: 44px;
+    padding: 0 var(--espace-md);
+    font-family: var(--police-jeu);
+    font-size: 12px;
+}
+
+.signaler::before {
+    content: '! ';
+    color: var(--pokedex-coque);
+}
+
+#message-lieu {
+    margin: var(--espace-xs) 0 0;
+    font: 8px/1.6 var(--police-jeu);
+    color: var(--decouverte-statut);
+}
+
+#message-lieu:empty {
+    display: none;
+}
+
+/* Fenêtre commune : feuille de papier encadrée comme la fiche */
+.fenetre {
+    --coin: 9px;
+    box-sizing: border-box;
+    width: min(94vw, 688px);
+    max-height: 94dvh;
+    padding: var(--espace-4xl) 44px;
+    border: 0;
+    overflow: auto;
+    font-family: var(--police-jeu);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--texte-encre);
+    background: var(--papier-creme);
+    box-shadow:
+        inset 0 0 0 3px var(--papier-contour),
+        inset 0 0 0 5px var(--papier-lumiere),
+        inset 0 0 0 6px var(--papier-relief);
+}
+
+.fenetre::backdrop {
+    background: rgb(25 39 62 / 0.55);
+}
+
+.fenetre :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -5px;
+}
+
+.fenetre h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.fenetre p {
+    overflow-wrap: anywhere;
+}
+
+.fenetre .etiquette {
+    margin: var(--espace-xl) 0 0;
+}
+
+.fenetre label {
+    display: block;
+    margin-top: var(--espace-xl);
+}
+
+.fenetre textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    margin-top: var(--espace-sm);
+    padding: var(--espace-md);
+    border: 0;
+    font: inherit;
+    line-height: 1.8;
+    color: var(--texte-encre);
+    background: var(--papier-page);
+    box-shadow:
+        inset 0 0 0 1px var(--papier-contour),
+        inset 0 0 0 3px var(--papier-replis);
+    resize: vertical;
+}
+
+.fenetre textarea::placeholder {
+    color: var(--texte-inconnu);
+}
+
+.fenetre .aide {
+    margin: var(--espace-xs) 0 0;
+    font-size: 8px;
+    color: var(--texte-annotation);
+}
+
+.fenetre .erreur {
+    margin-top: var(--espace-sm);
+    font-size: 10px;
+}
+
+.fenetre .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--espace-sm);
+    margin-top: var(--espace-xl);
+}
+
+.fenetre output {
+    margin-right: auto;
+    font-size: 8px;
+    color: var(--texte-annotation);
+}
+
+.fenetre output.trop-long {
+    color: var(--pokedex-coque);
+}
+
+.fenetre .actions .papier {
+    min-height: 52px;
+    padding: 0 var(--espace-xl);
+    font-size: 12px;
+}
+
+.fenetre .actions .papier:disabled {
+    opacity: 0.6;
+}
+
+/* Bouton principal : contour épais comme « Ajouter au Pokédex » */
+.envoyer,
+.enregistrer {
+    box-shadow:
+        inset 0 0 0 3px var(--papier-contour),
+        inset 0 0 0 5px var(--papier-lumiere),
+        inset 0 0 0 6px var(--papier-relief);
+}
+
+/* Icônes pixel du kit UI (dossier SVG de la maquette) */
+.commandes img,
+.fenetre .retour-lieu img,
+.fenetre h2 img {
+    flex: none;
+    image-rendering: pixelated;
+}
+
+.fenetre .retour-lieu {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-xs);
+    min-height: 52px;
+    font-size: 12px;
+}
+
+/* La flèche vient de l'icône, pas du « ← » de la fiche */
+.fenetre .retour-lieu::before {
+    content: none;
+}
+
+.fenetre h2:has(img) {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-sm);
+}
+
+/* Fermer : l'icône rouge du kit sert de bouton */
+.fenetre .fermer {
+    position: absolute;
+    top: var(--espace-md);
+    right: var(--espace-md);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.fenetre .fermer img {
+    image-rendering: pixelated;
+}
+
+.fenetre .fermer:hover img {
+    filter: brightness(1.1);
+}
+
+/* ---------- Journal : carnet ligné ---------- */
+
+#journal {
+    width: min(810px, 94vw);
+    padding: 56px 64px 44px;
+    background:
+        /* Marge rouge du carnet */
+        linear-gradient(90deg, transparent 40px, var(--carte-reflet) 40px 42px, transparent 42px),
+        var(--papier-page);
+}
+
+#journal h2 {
+    font-size: 28px;
+}
+
+#texte-note {
+    min-height: 0;
+    height: 216px;
+    padding: 0 var(--espace-xs);
+    line-height: 36px;
+    /* Une ligne du carnet tous les 36 px, alignée sur le texte */
+    background: repeating-linear-gradient(transparent 0 35px, var(--papier-lignes) 35px 36px);
+    background-attachment: local;
+    box-shadow: none;
+    resize: none;
+}
+
+#mes-observations {
+    margin-top: var(--espace-3xl);
+    padding-top: var(--espace-md);
+    border-top: 2px solid var(--papier-lignes);
+}
+
+#mes-observations summary {
+    cursor: pointer;
+    font-size: 12px;
+}
+
+#mes-observations ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#mes-observations li {
+    margin-top: var(--espace-md);
+    padding-top: var(--espace-md);
+    border-top: 1px dashed var(--papier-lignes);
+}
+
+#mes-observations li:first-child {
+    border-top: 0;
+}
+
+#mes-observations time {
+    font-size: 8px;
+    color: var(--texte-annotation);
+}
+
+#mes-observations p {
+    margin: var(--espace-xs) 0 0;
+    white-space: pre-wrap;
+}
+
+/* ---------- Signalement ---------- */
+
+#signalement h2::before {
+    content: '! ';
+    color: var(--pokedex-coque);
+}
+
+#signalement.confirme h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-sm);
+}
+
+#signalement.confirme h2::before {
+    content: '';
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: url('../images/interface/icone-valide.svg') center / contain no-repeat;
+    image-rendering: pixelated;
+}
+
+#confirmation .statut-signalement {
+    color: var(--decouverte-statut);
+    background: var(--decouverte-badge);
+    border-color: var(--decouverte-contour);
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 680px) {
+    .commandes .papier {
+        flex: 1;
+        font-size: 10px;
+    }
+
+    .fenetre {
+        padding: var(--espace-xl) var(--espace-lg);
+        font-size: 10px;
+    }
+
+    .fenetre h2 {
+        font-size: 16px;
+        padding-right: 48px;
+    }
+
+    #journal {
+        padding: var(--espace-6xl) var(--espace-lg) var(--espace-xl) 36px;
+        background:
+            linear-gradient(90deg, transparent 22px, var(--carte-reflet) 22px 24px, transparent 24px),
+            var(--papier-page);
+    }
+
+    #journal h2 {
+        font-size: 18px;
+    }
+
+    #texte-note {
+        height: 180px;
+        line-height: 30px;
+        background-image: repeating-linear-gradient(transparent 0 29px, var(--papier-lignes) 29px 30px);
+    }
+
+    .fenetre .actions {
+        flex-wrap: wrap;
+    }
+
+    .fenetre .actions .papier {
+        flex: 1;
+        padding: 0 var(--espace-sm);
+        font-size: 10px;
+    }
+
+    .fenetre output {
+        flex-basis: 100%;
+    }
+}
+
