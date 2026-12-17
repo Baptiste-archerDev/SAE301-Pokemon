@@ -114,11 +114,43 @@ function initialiserVisite() {
     $('.carte-compagnon', liste).focus();
   }
 
+  const boutonMoment = $('#moment');
+  let moment;
+  let lieuActif;
+
+  function reglerMoment(valeur) {
+    moment = valeur;
+    $('#carte').classList.toggle('nuit', moment === 'Nuit');
+    boutonMoment.textContent = moment === 'Jour' ? 'Passer à la nuit' : 'Revenir au jour';
+  }
+
+  boutonMoment.onclick = () => executer(async () => {
+    const demande = { moment: moment === 'Jour' ? 'Nuit' : 'Jour' };
+    // Sans identifiant de lieu, le serveur renvoie la carte.
+    if (!$('#scene').hidden) demande.lieu_id = lieuActif;
+    const resultat = await appelApi('api/moment.php', {
+      method: 'POST',
+      body: JSON.stringify(demande)
+    });
+    reglerMoment(resultat.visite.moment);
+    if (resultat.lieux) {
+      afficherCarte(resultat.lieux, resultat.visite.ordinaires, choisirLieu);
+    } else if (!$('#scene').hidden) {
+      // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
+      const affiche = await afficherLieu(resultat);
+      if (!affiche && !$('#scene').hidden) {
+        $('#retour-carte').click();
+        $('#etat-scene').textContent = 'Décor indisponible. Rouvre le lieu pour réessayer.';
+      }
+    }
+  });
+
   function choisirLieu(lieu) {
     executer(async () => {
       // Le serveur vérifie aussi le verrou de la grotte.
       const scene = await appelApi('api/lieu.php?id=' + lieu.id);
-      await afficherLieu(scene);
+      reglerMoment(scene.visite.moment);
+      if (await afficherLieu(scene)) lieuActif = lieu.id;
     });
   }
 
@@ -133,7 +165,7 @@ function initialiserVisite() {
     const carte = await appelApi('api/carte.php');
     const progression = carte.visite;
     afficherCarte(carte.lieux, progression.ordinaires, choisirLieu);
-    $('#carte').classList.toggle('nuit', progression.moment === 'Nuit');
+    reglerMoment(progression.moment);
     accueil.hidden = true;
     selection.hidden = true;
     exploration.hidden = false;
