@@ -264,3 +264,36 @@
     .guide > img { max-width: 12dvh; }
     .parole { padding: 14px 12px 9px; max-height: 14dvh; }
 }
+
+/* La grotte verrouillée donne un indice sans interrompre la visite. */
+#info-grotte:not(:empty) {
+    position: absolute;
+    z-index: 3;
+    top: 2dvh;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--mode-nuit);
+    color: var(--texte-sur-fond-sombre);
+    border: 1px solid var(--papier-bordure);
+    font-size: clamp(9px, .56vw, 14px);
+    padding: 1.4em;
+    text-align: center;
+    pointer-events: none;
+}
+#suite-carte { position: absolute; inset: 0; width: 100%; }
+#suite-carte::after {
+    content: "";
+    position: absolute;
+    right: 4%;
+    bottom: 24%;
+    border: .4em solid transparent;
+    border-left: .55em solid var(--texte-accent-rouge);
+}
+.bulle:has(#suite-carte:not([hidden])) .parole { padding-right: 9%; }
+@media (max-width: 1150px), (max-aspect-ratio: 6/5) {
+    #info-grotte:not(:empty) { top: 55px; width: max-content; max-width: 94%; padding: 8px; }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .bulle:has(#suite-carte:not([hidden])) .parole { padding: 10px 19px 6px 9px; font-size: 8px; }
+}
