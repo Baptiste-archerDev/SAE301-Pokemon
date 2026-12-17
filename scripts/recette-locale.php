@@ -71,7 +71,7 @@ try {
         throw new RuntimeException('Aucun test trouvé.');
     }
     foreach ($tests as $test) {
-        $commande = [PHP_BINARY, $test];
+        $commande = [PHP_BINARY, 'tests/' . basename($test)];
         if (basename($test) === 'testAcces.php') {
             $commande[] = '--complet';
         }
