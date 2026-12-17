@@ -34,7 +34,8 @@ export function afficherGuide(compagnon, anecdote, conseil, decouvert) {
     parler(Boolean(conseil && (decouvert || !anecdote)));
 }
 
-export async function afficherLieu({ lieu, visite, rencontre, anecdote, conseil }, observer) {
+export async function afficherLieu(donnees, observer) {
+    const { lieu, visite, rencontre, anecdote, conseil } = donnees;
     // Ignorer les images d'une demande précédente si le lieu change entre-temps.
     const numero = ++demande;
     const depart = document.activeElement;
@@ -78,6 +79,8 @@ export async function afficherLieu({ lieu, visite, rencontre, anecdote, conseil 
     scene.hidden = false;
     etat.textContent = visite.moment + ' · ' + rencontre.pokemon.nom;
     if (entree) (bouton.disabled ? element('retour-carte') : bouton).focus();
+    // Le journal et le signalement (visite.js) ont besoin du lieu et des notes reçus.
+    document.dispatchEvent(new CustomEvent('lieu-affiche', { detail: donnees }));
     return true;
 }
 
