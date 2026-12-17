@@ -1,96 +1,80 @@
-// PokéSafari · Pokédex et fiches, version locale (B1 · P0).
-// Aucun appel réseau : les fiches viennent des exemples ci-dessous.
-// L'API (GET /api/pokedex.php) remplacera ces exemples à l'étape B2.
-
-const trouver = (selecteur, racine = document) => racine.querySelector(selecteur);
-const tous = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];
-const modele = id => trouver('#modele-' + id).content.firstElementChild.cloneNode(true);
+// PokéSafari · Pokédex : recherche, filtre par type et pagination (B2 · P1).
+// Les fiches viennent de GET api/pokedex.php?q=...&type=... (découvertes de la visite active).
+// $, $$, modele (commun.js) et appelApi (api.js) sont chargés avant ce module.
 
 const TOTAL = 9;
-const TYPES = ['Acier', 'Dragon', 'Électrik', 'Feu', 'Insecte', 'Normal', 'Roche', 'Spectre', 'Ténèbres', 'Vol'];
+const ATTENTE = 260; // ms entre la dernière touche et l'envoi de la recherche
 
-const panneau = trouver('#pokedex');
-const ouvrir = trouver('#ouvrir-pokedex');
-const ficheDialog = trouver('#fiche');
-const fermerFiche = trouver('#fermer-fiche');
-const filtrer = trouver('#filtrer');
-const listeTypes = trouver('#liste-types');
+const panneau = $('#pokedex');
+const ouvrir = $('#ouvrir-pokedex');
+const recherche = $('#recherche');
+const champ = recherche.elements.q;
+const filtrer = $('#filtrer');
+const listeTypes = $('#liste-types');
+const collection = $('#collection');
+const resultats = $('#resultats');
+const pagination = $('#pagination');
+const avant = $('#avant');
+const apres = $('#apres');
+const ficheDialog = $('#fiche');
+const fermerFiche = $('#fermer-fiche');
+// Même seuil que fenetres.css : 2 colonnes, donc 6 cases puis 3.
+const telephone = matchMedia('(max-width: 680px)');
 const superpose = matchMedia('(max-width: 960px), (max-aspect-ratio: 11/10)');
+
+let selection = ''; // type choisi, vide = tous les types
+let resultat = null; // dernière réponse de l'API
+let page = 1;
+let minuterie;
+let controleur;
+let demande = 0;
+let typesAffiches = '';
+let declencheur = null; // case qui a ouvert la fiche
 
 // ---------- Écriture en majuscules pixel ----------
 
 // Dans Press Start 2P, les capitales accentuées (É, È…) sont dessinées plus petites
 // et ressemblent à des minuscules. La maquette écrit donc « POKEDEX » sans accent.
 // On affiche la version sans accent et on garde le texte exact pour les lecteurs d'écran.
-function majusculesPixel(texte) {
-    return texte.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+function sansAccent(texte) {
+    return texte.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 function ecrireEnMajuscules(element, texte = element.textContent.trim()) {
     const visible = document.createElement('span');
     const lecteur = document.createElement('span');
     visible.setAttribute('aria-hidden', 'true');
-    visible.textContent = majusculesPixel(texte);
+    visible.textContent = sansAccent(texte).toUpperCase();
     lecteur.className = 'lecteur';
     lecteur.textContent = texte;
     element.replaceChildren(visible, lecteur);
 }
 
-for (const element of tous('[data-majuscules]')) ecrireEnMajuscules(element);
+for (const element of $$('[data-majuscules]')) ecrireEnMajuscules(element);
 
-// Case qui a ouvert la fiche, pour lui rendre le focus à la fermeture
-let declencheur = null;
-
-// ---------- Exemples locaux ----------
-
-// Image de remplacement en SVG (les sprites ne sont pas encore dans le dépôt)
-function spriteLocal(couleur) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">`
-        + `<path fill="#472f1f" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z"/>`
-        + `<path fill="${couleur}" d="M5 3h6v1h2v1h0v6h-1v1h-1v1H5v-1H4v-1H3V5h1V4h1z"/>`
-        + `<path fill="#fff4d9" d="M5 6h2v2H5zM9 6h2v2H9z"/></svg>`;
-    return 'data:image/svg+xml,' + encodeURIComponent(svg);
-}
-
-const EXEMPLES = [
-    { nom: 'Vipélierre', numero: 495, types: ['Plante'], compagnon: true, image: spriteLocal('#5f9b4d'), description: 'Compagnon de visite : il ne compte pas dans le Pokédex.' },
-    { nom: 'Émolga', numero: 587, types: ['Électrik', 'Vol'], image: spriteLocal('#f2d24c'), description: 'Il plane entre les arbres de la clairière.' },
-    { nom: 'Ponchiot', numero: 506, types: ['Normal'], image: spriteLocal('#c9a070'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Chacripan', numero: 509, types: ['Ténèbres'], image: spriteLocal('#7b5ea7'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Poichigeon', numero: 519, types: ['Normal', 'Vol'], image: spriteLocal('#9aa3ad'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Carabing', numero: 588, types: ['Insecte'], image: spriteLocal('#5a8fd0'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Nodulithe', numero: 524, types: ['Roche'], image: spriteLocal('#3d5a8a'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Funécire', numero: 607, types: ['Spectre', 'Feu'], image: spriteLocal('#eae6f2'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Tic', numero: 599, types: ['Acier'], image: spriteLocal('#a9b3bc'), description: 'Exemple local : fiche de test du Pokédex.' },
-    { nom: 'Reshiram', numero: 643, types: ['Dragon', 'Feu'], legendaire: true, image: spriteLocal('#f4f1ea'), description: 'Exemple local : le légendaire de la grotte.' },
-];
-
-// ?exemple=0, 1 ou 9 dans l'adresse (1 par défaut, comme la maquette)
-function exemplesDemandes() {
-    const demande = Number(new URLSearchParams(location.search).get('exemple') ?? 1);
-    const nombre = [0, 1, 9].includes(demande) ? demande : 1;
-    // Le compagnon est toujours exclu du Pokédex
-    return EXEMPLES.filter(pokemon => !pokemon.compagnon).slice(0, nombre);
+// « Électrik » → assets/images/types/electrik.svg (icônes pixel du kit UI)
+function iconeType(type) {
+    return 'assets/images/types/' + sansAccent(type).toLowerCase() + '.svg';
 }
 
 // ---------- Fiche Pokémon ----------
 
-export function ouvrirFicheLocale(pokemon) {
+function ouvrirFiche(pokemon) {
     const article = modele('fiche');
-    const ajouter = trouver('.ajouter', article);
-    for (const element of tous('[data-majuscules]', article)) ecrireEnMajuscules(element);
+    const ajouter = $('.ajouter', article);
+    for (const element of $$('[data-majuscules]', article)) ecrireEnMajuscules(element);
     fermerFiche.textContent = 'Au Pokédex';
-    trouver('.miniature', article).src = pokemon.image;
-    trouver('.portrait', ficheDialog).src = pokemon.image;
-    ecrireEnMajuscules(trouver('.etiquette', article), 'N° ' + pokemon.numero + ' · ' + pokemon.types.join(' / '));
-    trouver('h2', article).textContent = pokemon.nom;
-    trouver('.texte-fiche', article).textContent = pokemon.description;
+    $('.miniature', article).src = pokemon.image;
+    $('.portrait', ficheDialog).src = pokemon.image;
+    ecrireEnMajuscules($('.etiquette', article), 'N° ' + pokemon.numero + ' · ' + pokemon.types.join(' / '));
+    $('h2', article).textContent = pokemon.nom;
+    $('.texte-fiche', article).textContent = pokemon.description;
     // Ouverte depuis le Pokédex : la fiche est forcément déjà découverte
-    trouver('.icone', ajouter).src = 'assets/images/interface/decouvert.webp';
-    ecrireEnMajuscules(trouver('[data-majuscules]', ajouter), 'Déjà découvert');
+    $('.icone', ajouter).src = 'assets/images/interface/icone-valide.svg';
+    ecrireEnMajuscules($('[data-majuscules]', ajouter), 'Déjà découvert');
     ajouter.classList.add('valide');
     ajouter.disabled = true;
-    trouver('.details-fiche', ficheDialog).replaceChildren(article);
+    $('.details-fiche', ficheDialog).replaceChildren(article);
     ficheDialog.showModal();
     fermerFiche.focus();
 }
@@ -104,87 +88,127 @@ ficheDialog.addEventListener('close', () => {
     cible.focus({ preventScroll: true });
 });
 
-// ---------- Grille des 9 cases ----------
+// ---------- Compteur et cases ----------
 
 function afficherCompteur(nombre) {
-    const compteur = trouver('#compteur');
     const visible = document.createElement('span');
     const lecteur = document.createElement('span');
     visible.setAttribute('aria-hidden', 'true');
     visible.textContent = nombre + '/' + TOTAL;
     lecteur.className = 'lecteur';
     lecteur.textContent = nombre + (nombre > 1 ? ' découvertes' : ' découverte') + ' sur ' + TOTAL;
-    compteur.replaceChildren(visible, lecteur);
+    $('#compteur').replaceChildren(visible, lecteur);
 }
 
-export function afficherCasesLocales(fiches = []) {
-    const collection = trouver('#collection');
-    const liste = fiches.filter(pokemon => !pokemon.compagnon).slice(0, TOTAL);
-    const decouvertes = liste.length;
-    while (liste.length < TOTAL) liste.push(null);
+function filtreActif() {
+    return selection !== '' || champ.value.trim() !== '';
+}
 
-    collection.replaceChildren();
-    for (const pokemon of liste) {
-        // Case inconnue : aucun nom, numéro, image ni texte alternatif dans le DOM
-        if (!pokemon) {
-            collection.append(modele('inconnu'));
-            continue;
-        }
-        const element = modele('case');
-        const bouton = trouver('button', element);
-        trouver('img', element).src = pokemon.image;
-        trouver('span', element).textContent = pokemon.nom;
-        bouton.addEventListener('click', () => {
-            declencheur = bouton;
-            ouvrirFicheLocale(pokemon);
-        });
-        collection.append(element);
+function creerCase(pokemon) {
+    // Case inconnue : aucun nom, numéro, image ni texte alternatif dans le DOM
+    if (!pokemon) return modele('inconnu');
+    const element = modele('case');
+    const bouton = $('button', element);
+    $('img', element).src = pokemon.image;
+    $('span', element).textContent = pokemon.nom;
+    bouton.addEventListener('click', () => {
+        declencheur = bouton;
+        ouvrirFiche(pokemon);
+    });
+    return element;
+}
+
+function afficherCases() {
+    if (!resultat) return;
+    const fiches = [...resultat.fiches];
+    const filtre = filtreActif();
+    // Sans filtre, les cases « ? » complètent la collection jusqu'à 9.
+    if (!filtre) {
+        while (fiches.length < TOTAL) fiches.push(null);
     }
-    afficherCompteur(decouvertes);
 
-    const resultats = trouver('#resultats');
-    resultats.hidden = decouvertes > 0;
-    resultats.textContent = decouvertes > 0 ? '' : 'Aucun Pokémon découvert pour le moment.';
+    // 9 cases par page sur ordinateur, 6 puis 3 sur téléphone.
+    const taille = telephone.matches ? 6 : TOTAL;
+    const pages = Math.max(1, Math.ceil(fiches.length / taille));
+    page = Math.min(Math.max(page, 1), pages);
+
+    collection.replaceChildren(...fiches.slice((page - 1) * taille, page * taille).map(creerCase));
+    collection.hidden = fiches.length === 0;
+    afficherCompteur(resultat.total);
+
+    // Message visible quand rien ne correspond, sinon annonce discrète pour les lecteurs d'écran.
+    resultats.classList.toggle('lecteur', fiches.length > 0);
+    resultats.hidden = !filtre && fiches.length > 0;
+    if (fiches.length === 0) {
+        resultats.textContent = selection && !champ.value.trim()
+            ? 'Aucun Pokémon découvert de ce type.'
+            : 'Aucun résultat pour cette recherche.';
+    } else {
+        resultats.textContent = fiches.length + (fiches.length > 1 ? ' Pokémon trouvés' : ' Pokémon trouvé');
+    }
+
+    pagination.hidden = pages <= 1;
+    $('#numero-page').textContent = page + ' / ' + pages;
+    $('#numero-page').setAttribute('aria-label', 'Page ' + page + ' sur ' + pages);
+    // Le bouton désactivé perd le focus : on le donne à l'autre flèche.
+    const retenir = document.activeElement;
+    avant.disabled = page === 1;
+    apres.disabled = page === pages;
+    if (retenir === avant && avant.disabled) apres.focus();
+    if (retenir === apres && apres.disabled) avant.focus();
 }
 
-// ---------- Ouverture et repli du panneau ----------
-
-function arrierePlan() {
-    return tous('#exploration > :not(#pokedex):not(#fiche)');
+function changerPage(pas) {
+    page += pas;
+    afficherCases();
 }
 
-function appliquerInert() {
-    const bloquer = !panneau.hidden && superpose.matches;
-    for (const bloc of arrierePlan()) bloc.inert = bloquer;
+// ---------- Menu des types ----------
+
+function libelleFiltre() {
+    const icone = $('img', filtrer);
+    icone.hidden = selection === '';
+    if (selection) icone.src = iconeType(selection);
+    $('span', filtrer).textContent = selection || 'Tous les types';
 }
 
-export function ouvrirPokedex() {
-    if (!panneau.hidden) return;
-    panneau.hidden = false;
-    ouvrir.setAttribute('aria-expanded', 'true');
-    appliquerInert();
-    trouver('input[name="q"]', panneau).focus({ preventScroll: true });
+function afficherTypes(types) {
+    const liste = [...types].sort((a, b) => a.localeCompare(b, 'fr'));
+    // On garde les boutons existants si la liste n'a pas changé (le focus reste en place).
+    if (liste.join('|') === typesAffiches) {
+        for (const bouton of $$('button', listeTypes)) {
+            bouton.setAttribute('aria-pressed', String(bouton.dataset.type === selection));
+        }
+        return;
+    }
+    typesAffiches = liste.join('|');
+    listeTypes.replaceChildren();
+    for (const type of ['', ...liste]) {
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.dataset.type = type;
+        bouton.setAttribute('aria-pressed', String(type === selection));
+        if (type) {
+            const icone = new Image(16, 16);
+            icone.src = iconeType(type);
+            icone.alt = '';
+            bouton.append(icone);
+        }
+        bouton.append(type || 'Tous les types');
+        bouton.addEventListener('click', () => {
+            selection = type;
+            libelleFiltre();
+            fermerTypes();
+            charger();
+        });
+        listeTypes.append(bouton);
+    }
 }
-
-export function replierPokedex(restaurer = true) {
-    if (panneau.hidden) return;
-    fermerTypes(false);
-    panneau.hidden = true;
-    ouvrir.setAttribute('aria-expanded', 'false');
-    for (const bloc of arrierePlan()) bloc.inert = false;
-    if (restaurer) ouvrir.focus({ preventScroll: true });
-}
-
-ouvrir.addEventListener('click', () => (panneau.hidden ? ouvrirPokedex() : replierPokedex()));
-trouver('#replier').addEventListener('click', () => replierPokedex());
-superpose.addEventListener('change', appliquerInert);
-
-// ---------- Menu des types (affichage seulement, filtrage à l'étape B2) ----------
 
 function ouvrirTypes() {
     listeTypes.hidden = false;
     filtrer.setAttribute('aria-expanded', 'true');
-    (trouver('[aria-pressed="true"]', listeTypes) ?? trouver('button', listeTypes)).focus();
+    ($('[aria-pressed="true"]', listeTypes) ?? $('button', listeTypes))?.focus();
 }
 
 function fermerTypes(restaurer = true) {
@@ -194,43 +218,138 @@ function fermerTypes(restaurer = true) {
     if (restaurer) filtrer.focus();
 }
 
-function remplirTypes() {
-    for (const libelle of ['Tous les types', ...TYPES]) {
-        const bouton = document.createElement('button');
-        bouton.type = 'button';
-        bouton.textContent = libelle;
-        bouton.setAttribute('aria-pressed', String(libelle === 'Tous les types'));
-        bouton.addEventListener('click', () => {
-            for (const autre of tous('button', listeTypes)) autre.setAttribute('aria-pressed', 'false');
-            bouton.setAttribute('aria-pressed', 'true');
-            filtrer.textContent = libelle;
-            fermerTypes();
-        });
-        listeTypes.append(bouton);
+filtrer.addEventListener('click', () => (listeTypes.hidden ? ouvrirTypes() : fermerTypes()));
+
+// Flèches haut et bas pour passer d'un type à l'autre (la liste boucle).
+listeTypes.addEventListener('keydown', evenement => {
+    if (!['ArrowDown', 'ArrowUp'].includes(evenement.key)) return;
+    evenement.preventDefault();
+    const boutons = $$('button', listeTypes);
+    const index = boutons.indexOf(document.activeElement);
+    const pas = evenement.key === 'ArrowDown' ? 1 : -1;
+    boutons[(index + pas + boutons.length) % boutons.length].focus();
+});
+
+// Un clic en dehors du filtre referme le menu.
+document.addEventListener('click', evenement => {
+    if (!evenement.target.closest('.filtres')) fermerTypes(false);
+});
+
+// ---------- Recherche sur le serveur ----------
+
+function afficherErreur(message) {
+    resultat = null;
+    collection.hidden = true;
+    pagination.hidden = true;
+    resultats.hidden = false;
+    resultats.classList.remove('lecteur');
+    resultats.textContent = message + ' ';
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'papier reessayer';
+    bouton.textContent = 'Réessayer';
+    bouton.addEventListener('click', charger);
+    resultats.append(bouton);
+}
+
+async function charger() {
+    clearTimeout(minuterie);
+    // Une réponse plus ancienne ne doit jamais remplacer la plus récente : on l'annule.
+    controleur?.abort();
+    controleur = new AbortController();
+    const numero = ++demande;
+    const parametres = new URLSearchParams({ q: champ.value.trim(), type: selection });
+    panneau.setAttribute('aria-busy', 'true');
+    try {
+        const reponse = await appelApi('api/pokedex.php?' + parametres, { signal: controleur.signal });
+        if (numero !== demande) return;
+        resultat = reponse;
+        page = 1;
+        afficherTypes(reponse.types);
+        afficherCases();
+    } catch (erreur) {
+        if (erreur.name === 'AbortError' || numero !== demande) return;
+        // Sans réponse du serveur, fetch renvoie une erreur sans statut.
+        afficherErreur(erreur.statut ? erreur.message : 'Impossible de joindre le serveur.');
+    } finally {
+        if (numero === demande) panneau.removeAttribute('aria-busy');
     }
 }
 
-filtrer.addEventListener('click', () => (listeTypes.hidden ? ouvrirTypes() : fermerTypes()));
+champ.addEventListener('input', () => {
+    clearTimeout(minuterie);
+    controleur?.abort();
+    minuterie = setTimeout(charger, ATTENTE);
+});
 
-// La recherche sera envoyée à l'API à l'étape B2 : pas de rechargement de page
-trouver('#recherche').addEventListener('submit', evenement => evenement.preventDefault());
+// Entrée lance la recherche tout de suite, sans recharger la page.
+recherche.addEventListener('submit', evenement => {
+    evenement.preventDefault();
+    charger();
+});
+
+avant.addEventListener('click', () => changerPage(-1));
+apres.addEventListener('click', () => changerPage(1));
+// Rotation du téléphone ou fenêtre redimensionnée : on recalcule les pages.
+telephone.addEventListener('change', afficherCases);
+
+// ---------- Ouverture et repli du panneau ----------
+
+function arrierePlan() {
+    return $$('#exploration > :not(#pokedex):not(#fiche)');
+}
+
+function appliquerInert() {
+    // Sur petit écran, le panneau recouvre la scène : le reste n'est plus atteignable.
+    const bloquer = !panneau.hidden && superpose.matches;
+    for (const bloc of arrierePlan()) bloc.inert = bloquer;
+}
+
+function ouvrirPokedex() {
+    if (!panneau.hidden) return;
+    // Chaque ouverture repart d'une recherche vide sur tous les types.
+    selection = '';
+    recherche.reset();
+    libelleFiltre();
+    resultat = null;
+    collection.replaceChildren();
+    pagination.hidden = true;
+    resultats.hidden = false;
+    resultats.classList.remove('lecteur');
+    resultats.textContent = 'Chargement…';
+    panneau.hidden = false;
+    ouvrir.setAttribute('aria-expanded', 'true');
+    appliquerInert();
+    champ.focus({ preventScroll: true });
+    charger();
+}
+
+function replierPokedex(restaurer = true) {
+    if (panneau.hidden) return;
+    clearTimeout(minuterie);
+    controleur?.abort();
+    fermerTypes(false);
+    panneau.hidden = true;
+    panneau.removeAttribute('aria-busy');
+    ouvrir.setAttribute('aria-expanded', 'false');
+    for (const bloc of arrierePlan()) bloc.inert = false;
+    if (restaurer) ouvrir.focus({ preventScroll: true });
+}
+
+ouvrir.addEventListener('click', () => (panneau.hidden ? ouvrirPokedex() : replierPokedex()));
+$('#replier').addEventListener('click', () => replierPokedex());
+superpose.addEventListener('change', appliquerInert);
 
 // ---------- Clavier : Échap ferme l'élément le plus haut ----------
 
 document.addEventListener('keydown', evenement => {
-    if (evenement.key !== 'Escape') return;
-    // La fiche est une <dialog> modale : le navigateur la ferme lui-même
-    if (ficheDialog.open) return;
+    if (evenement.key !== 'Escape' || panneau.hidden) return;
+    // Une <dialog> modale (fiche, journal…) se ferme toute seule
+    if ($('dialog[open]')) return;
+    evenement.preventDefault();
     if (!listeTypes.hidden) {
-        evenement.preventDefault();
         fermerTypes();
-        return;
-    }
-    if (!panneau.hidden) {
-        evenement.preventDefault();
+    } else {
         replierPokedex();
     }
 });
-
-remplirTypes();
-afficherCasesLocales(exemplesDemandes());
