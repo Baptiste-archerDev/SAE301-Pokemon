@@ -14,6 +14,14 @@ La connexion lit en priorité le fichier désigné par la variable `SAFARI_CONFI
 - `php tests/testConnexion.php` lit la forêt, cherche un lieu absent et vérifie le partage de la connexion entre les dépôts. Le test utilise les cinq lieux du jeu de données initial.
 - Pour simuler une panne, utiliser une configuration de test avec un port local inutilisé et lancer `php tests/testConnexion.php --panne`. Le message doit rester général. Ne pas arrêter un serveur partagé.
 
+## Contrôle du serveur avant les tests
+
+Depuis la racine du dépôt, lance `php scripts/verifier-serveur.php`. Le script vérifie PHP 8.4 ou plus récent, pdo_mysql, mbstring et la présence des dix tables. Il ne modifie aucune donnée. Le code de sortie vaut 1 si un contrôle obligatoire échoue.
+
+Un avertissement sur GD indique que l’import WebP de K3 reste à vérifier. Le contrôle porte sur le PHP du terminal. Il faudra aussi vérifier la configuration du serveur web et HTTPS en préproduction.
+
+Lance `php tests/testServeur.php` pour simuler les tables manquantes sans connexion à MySQL.
+
 ## Exemple pour la carte
 
 Voici un élément du tableau `lieux` prévu pour la carte, après le choix du compagnon et avant la première découverte. Les coordonnées sont des pourcentages. Le champ `trouves` compte les Pokémon déjà découverts dans ce lieu.
