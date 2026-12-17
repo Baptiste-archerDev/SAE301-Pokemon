@@ -828,6 +828,148 @@ button.papier:where(:disabled) {
 }
 
 /* =========================================================
+   Apparence de la version SITE-PokeSafari (B1 · B2)
+   Le Pokédex, la fiche et leurs boutons prennent les cadres
+   dessinés du dossier interface/. Le HTML et le JS ne changent pas.
+   ========================================================= */
+
+/* Pokédex replié : image pixel du Pokédex */
+.ouvrir-pokedex {
+    width: 124px;
+    height: auto;
+    aspect-ratio: 124 / 158;
+    background-image: url('../images/interface/pokedex.webp');
+}
+
+/* Coque rouge dessinée (572 × 610) */
+.pokedex {
+    clip-path: none;
+    box-shadow: none;
+    background: url('../images/interface/coque.svg') center / 100% 100% no-repeat;
+}
+
+.pokedex h2 {
+    text-transform: uppercase;
+}
+
+/* Barre de recherche, filtre et menu des types */
+.barre.papier,
+.type.papier,
+#liste-types.papier,
+.replier.papier,
+#fiche .papier {
+    clip-path: none;
+    box-shadow: none;
+}
+
+.barre.papier {
+    background:
+        url('../images/interface/icone-loupe.svg') 8px 50% / 18px 18px no-repeat,
+        url('../images/interface/rechercher.svg') center / 100% 100% no-repeat;
+}
+
+.type.papier,
+.type.papier:hover,
+.type.papier:active {
+    background: url('../images/interface/filtrer.svg') center / 100% 100% no-repeat;
+}
+
+.type.papier:hover,
+.replier.papier:hover,
+#fiche .papier:hover:not(:disabled) {
+    filter: brightness(1.07) drop-shadow(0 3px 0 #472f1f66);
+}
+
+/* Chevron dessiné à la place des deux bordures */
+.type::after {
+    top: 50%;
+    right: 9px;
+    width: 11px;
+    height: 7px;
+    border: 0;
+    background: url('../images/interface/chevron.svg') center / contain no-repeat;
+    transform: translateY(-50%);
+}
+
+.type[aria-expanded="true"]::after {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+#liste-types.papier {
+    background: url('../images/interface/menu.svg') center / 100% 100% no-repeat;
+}
+
+/* Bouton Replier */
+.replier.papier,
+.replier.papier:hover,
+.replier.papier:active {
+    background: url('../images/interface/replier.svg') center / 100% 100% no-repeat;
+}
+
+.replier.papier:active,
+#fiche .papier:active:not(:disabled) {
+    transform: translateY(2px);
+}
+
+/* ---------- Fiche : bandeau papier (fiche.svg) ---------- */
+
+.details-fiche article {
+    clip-path: none;
+    box-shadow: none;
+    background: url('../images/interface/fiche.svg') center / 100% 100% no-repeat;
+}
+
+.portrait {
+    filter: drop-shadow(0 10px 3px #472f1f42);
+}
+
+#fiche .retour-lieu,
+#fiche .retour-lieu:hover,
+#fiche .retour-lieu:active {
+    min-width: 250px;
+    background: url('../images/interface/revenir.svg') center / 100% 100% no-repeat;
+}
+
+/* Ajouter au Pokédex : cartouche ajouter.svg, coche quand c'est fait */
+.ajouter,
+.ajouter:hover,
+#exploration .ajouter:focus-visible {
+    color: var(--texte-encre);
+    background: url('../images/interface/ajouter.svg') center / 100% 100% no-repeat;
+    box-shadow: none;
+}
+
+.ajouter:hover {
+    filter: brightness(1.07) drop-shadow(0 3px 0 #472f1f66);
+}
+
+.ajouter:active:not(:disabled) {
+    transform: translateY(2px);
+}
+
+.ajouter:disabled {
+    color: var(--texte-encre);
+    background: url('../images/interface/ajouter.svg') center / 100% 100% no-repeat;
+    filter: grayscale(0.8);
+}
+
+.ajouter.valide,
+.ajouter.valide:not(:disabled):hover,
+#exploration .ajouter.valide:focus-visible {
+    color: var(--decouverte-statut);
+    background: url('../images/interface/ajouter.svg') center / 100% 100% no-repeat;
+    filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .replier.papier:active,
+    #fiche .papier:active:not(:disabled),
+    .ajouter:active:not(:disabled) {
+        transform: none;
+    }
+}
+
+/* =========================================================
    Journal privé et signalement du lieu (B3 · P0)
    Même langage que la fiche : papier, contours pixel en
    escalier, cartouche bleu nuit et Press Start 2P.
