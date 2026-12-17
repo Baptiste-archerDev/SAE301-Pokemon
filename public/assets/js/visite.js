@@ -8,16 +8,44 @@ function effacerAlerteGrotte() {
     $('#suite-carte').hidden = true;
 }
 
-function expliquerGrotte(nombre, conseil) {
+function parlerSurCarte(texte, conseil) {
     effacerAlerteGrotte();
-    $('#info-grotte').textContent = 'Grotte verrouillée · ' + nombre + '/8 découvertes';
-    $('#conseil-carte').textContent = 'Ajoute les huit Pokémon ordinaires au Pokédex. ' + nombre + '/8 découverts.';
+    $('#conseil-carte').textContent = texte;
     $('#suite-carte').hidden = false;
     $('#suite-carte').onclick = () => {
         effacerAlerteGrotte();
         $('#conseil-carte').textContent = conseil;
     };
+}
+
+function expliquerGrotte(nombre, conseil) {
+    parlerSurCarte('Ajoute les huit Pokémon ordinaires au Pokédex. ' + nombre + '/8 découverts.', conseil);
+    $('#info-grotte').textContent = 'Grotte verrouillée · ' + nombre + '/8 découvertes';
     minuterieGrotte = setTimeout(() => { $('#info-grotte').textContent = ''; }, 3500);
+}
+
+// Le serveur ne fournit un tour spécial que pour le compagnon shiny choisi.
+function preparerEtoile(image, { visite, secret, conseil }, parler) {
+    const etoile = image.closest('.guide').querySelector('.etoile');
+    etoile.hidden = !secret;
+    etoile.onclick = null;
+    if (!secret) return;
+    etoile.setAttribute('aria-label', 'Jouer avec ' + visite.compagnon.nom);
+    let encore = false;
+    etoile.onclick = () => {
+        const tour = visite.total === 9 ? 'finale' : encore ? 'encore' : secret.tour;
+        const suffixe = visite.moment === 'Nuit' ? '-nuit' : '';
+        const duree = tour === 'finale' ? 1990 : encore ? 1680 : 1900;
+        parler(tour === 'finale' ? secret.finale : encore ? secret.encore : secret.texte, conseil);
+        animerDansLieu(image, visite.compagnon.image, tour + suffixe, duree);
+        encore = !encore;
+    };
+}
+
+function preparerEtoileLieu(scene) {
+    preparerEtoile($('#portrait-guide'), scene, (texte, conseil) => {
+        afficherGuide(scene.visite.compagnon, texte, conseil, false);
+    });
 }
 
 // Un lieu ordinaire a deux rencontres distinctes, une de jour et une de nuit.
@@ -27,7 +55,8 @@ function lieuDecouvert(lieu) {
 }
 
 // Le même lieu produit une épingle et une ligne de la liste.
-function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
+function afficherCarte(carte, choisirLieu) {
+    const { lieux, visite, conseil } = carte;
     effacerAlerteGrotte();
     const plan = document.querySelector('#plan');
     const destinations = document.querySelector('#destinations');
@@ -83,6 +112,7 @@ function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
     $('#nom-guide-carte').textContent = visite.compagnon.nom;
     $('#portrait-carte').hidden = false;
     animerDansLieu($('#portrait-carte'), visite.compagnon.image);
+    preparerEtoile($('#portrait-carte'), carte, parlerSurCarte);
     $('#conseil-carte').textContent = conseil;
 }
 
@@ -229,12 +259,29 @@ function initialiserVisite() {
       + ' · Pokémon découverts : ' + progression.total + ' / 9';
   }
 
-  function presenterScene(scene) {
-    return afficherLieu(scene, rencontre => {
+  async function presenterScene(scene) {
+    const affiche = await afficherLieu(scene, rencontre => {
       ouvrirFiche(rencontre.pokemon, scene, async ajout => {
         afficherBilan(ajout.visite);
         if (!$('#scene').hidden && lieuActif === scene.lieu.id && moment === scene.visite.moment) {
+          scene.visite = ajout.visite;
+          scene.conseil = ajout.conseil;
           afficherGuide(ajout.visite.compagnon, scene.anecdote, ajout.conseil, true);
+          preparerEtoileLieu(scene);
+          if (!ajout.deja) {
+            // Le portrait est masqué tant que la fiche est ouverte.
+            const reagir = () => {
+              const { total, compagnon } = ajout.visite;
+              if (total === 9 && scene.secret) {
+                $('#guide-scene .etoile').click();
+              } else {
+                const action = total === 9 ? 'fierte' : total === 8 ? 'surprise' : 'joie';
+                animerDansLieu($('#portrait-guide'), compagnon.image, action, 1850);
+              }
+            };
+            if ($('#fiche').open) $('#fiche').addEventListener('close', reagir, { once: true });
+            else reagir();
+          }
         }
         // Le serveur décide des lieux vus et du déverrouillage de la grotte.
         try {
@@ -245,6 +292,8 @@ function initialiserVisite() {
         }
       });
     });
+    if (affiche) preparerEtoileLieu(scene);
+    return affiche;
   }
 
   function choisirLieu(lieu) {
@@ -256,7 +305,7 @@ function initialiserVisite() {
     }, () => choisirLieu(lieu));
   }
 
-  async function afficherVisite(visite) {
+  async function afficherVisite(visite, reprise = false) {
     if (!visite.compagnon) {
       accueil.hidden = true;
       afficherChoix(visite);
@@ -267,6 +316,9 @@ function initialiserVisite() {
     const carte = await appelApi('api/carte.php');
     const progression = carte.visite;
     afficherCarte(carte, choisirLieu);
+    if (reprise && carte.reprise && carte.reprise !== carte.conseil) {
+      parlerSurCarte(carte.reprise, carte.conseil);
+    }
     reglerMoment(progression.moment);
     accueil.hidden = true;
     selection.hidden = true;
@@ -308,7 +360,7 @@ function initialiserVisite() {
     try {
       const visite = await envoyerVisite({ action: 'reprendre' });
       garderAcces(visite);
-      await afficherVisite(visite);
+      await afficherVisite(visite, true);
     } catch (erreur) {
       if (erreur.statut === 401) {
         // La visite a expiré depuis l'ouverture de l'accueil.
