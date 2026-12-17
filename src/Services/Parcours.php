@@ -147,6 +147,34 @@ final class Parcours
         ];
     }
 
+    // Contenu du Pokédex : compteur, types proposés dans le menu et fiches filtrées.
+    public function pokedex(string $recherche, string $type): array
+    {
+        if ($this->visite->compagnon === null) {
+            throw new ErreurSite('Choisis un compagnon avant d’ouvrir le Pokédex.', 403);
+        }
+
+        // Le menu propose les types des Pokémon de cette version et ceux déjà découverts.
+        $types = [];
+        foreach ($this->rencontres as $rencontre) {
+            $types[] = $rencontre->pokemon->typePrincipal;
+            $types[] = $rencontre->pokemon->typeSecondaire;
+        }
+        foreach ($this->visite->decouvertes as $decouverte) {
+            $types[] = $decouverte->pokemon()->typePrincipal;
+            $types[] = $decouverte->pokemon()->typeSecondaire;
+        }
+        // array_filter retire les types secondaires vides (null).
+        $types = array_values(array_unique(array_filter($types)));
+        sort($types);
+
+        return [
+            'total' => count($this->visite->decouvertes),
+            'types' => $types,
+            'fiches' => $this->depot->rechercher($this->visite, $recherche, $type)
+        ];
+    }
+
     private function conseilDuLieu(Rencontre $rencontre): string
     {
         $visite = $this->visite;

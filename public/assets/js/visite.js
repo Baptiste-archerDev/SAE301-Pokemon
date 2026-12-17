@@ -1,7 +1,8 @@
-import { afficherLieu } from './scene.js';
+import { afficherLieu, afficherGuide } from './scene.js';
+import { ouvrirFiche } from './pokedex.js';
 
 // Le même lieu produit une épingle et une ligne de la liste.
-function afficherCarte(lieux, ordinaires, choisirLieu) {
+function afficherCarte(lieux, visite, choisirLieu) {
     const plan = document.querySelector('#plan');
     const destinations = document.querySelector('#destinations');
     const modeleRepere = document.querySelector('#modele-repere');
@@ -30,7 +31,7 @@ function afficherCarte(lieux, ordinaires, choisirLieu) {
 
         // Un bouton natif réagit aussi à Entrée et Espace, sans écouteur clavier supplémentaire.
         for (const bouton of [repere, ligne]) {
-            const libelle = lieu.nom + (etat ? ' · ' + etat : '');
+        const libelle = lieu.verrouille ? 'Lieu inconnu · Verrouillé' : lieu.nom + (etat ? ' · ' + etat : '');
             bouton.type = 'button';
             bouton.setAttribute('aria-label', libelle);
             bouton.title = libelle;
@@ -45,7 +46,12 @@ function afficherCarte(lieux, ordinaires, choisirLieu) {
         if (boutonActif.id === repere.id) repere.focus({ preventScroll: true });
         if (boutonActif.id === ligne.id) ligne.focus({ preventScroll: true });
     }
-    document.querySelector('#avancement').textContent = ordinaires + ' / 8 découvertes ordinaires';
+    // Le serveur indique si la grotte est accessible pour cette visite.
+    const grotte = lieux.find(lieu => lieu.grotte);
+    let etape = '';
+    if (visite.total === 9) etape = ' · Pokédex complet';
+    else if (grotte) etape = grotte.verrouille ? ' · Grotte verrouillée' : ' · Grotte ouverte';
+    document.querySelector('#avancement').textContent = visite.ordinaires + ' / 8 découvertes ordinaires' + etape;
 }
 
 // Le numéro et le jeton restent dans cet onglet. Seul le serveur gère le cookie.
@@ -134,10 +140,10 @@ function initialiserVisite() {
     });
     reglerMoment(resultat.visite.moment);
     if (resultat.lieux) {
-      afficherCarte(resultat.lieux, resultat.visite.ordinaires, choisirLieu);
+      afficherCarte(resultat.lieux, resultat.visite, choisirLieu);
     } else if (!$('#scene').hidden) {
       // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
-      const affiche = await afficherLieu(resultat);
+      const affiche = await presenterScene(resultat);
       if (!affiche && !$('#scene').hidden) {
         $('#retour-carte').click();
         $('#etat-scene').textContent = 'Décor indisponible. Rouvre le lieu pour réessayer.';
@@ -145,12 +151,35 @@ function initialiserVisite() {
     }
   });
 
+  function afficherBilan(progression) {
+    $('#bilan-visite').textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
+      + ' · Pokémon découverts : ' + progression.total + ' / 9';
+  }
+
+  function presenterScene(scene) {
+    return afficherLieu(scene, rencontre => {
+      ouvrirFiche(rencontre.pokemon, scene, async ajout => {
+        afficherBilan(ajout.visite);
+        if (!$('#scene').hidden && lieuActif === scene.lieu.id && moment === scene.visite.moment) {
+          afficherGuide(ajout.visite.compagnon, scene.anecdote, ajout.conseil, true);
+        }
+        // Le serveur décide des lieux vus et du déverrouillage de la grotte.
+        try {
+          const carte = await appelApi('api/carte.php');
+          afficherCarte(carte.lieux, carte.visite, choisirLieu);
+        } catch {
+          $('#bilan-visite').textContent += ' · Découverte enregistrée, carte à actualiser.';
+        }
+      });
+    });
+  }
+
   function choisirLieu(lieu) {
     executer(async () => {
       // Le serveur vérifie aussi le verrou de la grotte.
       const scene = await appelApi('api/lieu.php?id=' + lieu.id);
       reglerMoment(scene.visite.moment);
-      if (await afficherLieu(scene)) lieuActif = lieu.id;
+      if (await presenterScene(scene)) lieuActif = lieu.id;
     });
   }
 
@@ -164,15 +193,13 @@ function initialiserVisite() {
     // Conserver l’écran précédent si la carte ne peut pas être chargée.
     const carte = await appelApi('api/carte.php');
     const progression = carte.visite;
-    afficherCarte(carte.lieux, progression.ordinaires, choisirLieu);
+    afficherCarte(carte.lieux, progression, choisirLieu);
     reglerMoment(progression.moment);
     accueil.hidden = true;
     selection.hidden = true;
     exploration.hidden = false;
-    const bilan = $('#bilan-visite');
-    bilan.textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
-      + ' · Pokémon découverts : ' + progression.total;
-    bilan.focus();
+    afficherBilan(progression);
+    $('#bilan-visite').focus();
   }
 
   // Au chargement, on vérifie seulement si une reprise est possible.
