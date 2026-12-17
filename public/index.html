@@ -82,8 +82,14 @@
         </section>
 
         <section id="exploration" hidden>
-            <button type="button" id="moment">Passer à la nuit</button>
-            <p id="etat-scene" role="status"></p>
+            <div class="barre-visite">
+                <div class="moment" role="group" aria-label="Moment de la visite">
+                    <button type="button" data-moment="Jour">Jour</button>
+                    <button type="button" data-moment="Nuit" id="moment">Nuit</button>
+                </div>
+                <button type="button" class="outil quitter" id="versions">Versions</button>
+            </div>
+            <p id="etat-scene" class="lecteur" role="status"></p>
             <section id="scene" class="scene" hidden aria-labelledby="nom-lieu">
                 <div class="paysage">
                     <img id="decor" alt="">
@@ -111,7 +117,7 @@
                 </div>
             </section>
 
-            <p id="bilan-visite" role="status" tabindex="-1"></p>
+            <p id="bilan-visite" class="lecteur" role="status" tabindex="-1"></p>
             <div id="carte" class="carte">
               <div
                 id="plan"
@@ -130,6 +136,13 @@
                 <h1><small>Carte de la région</small>Unys</h1>
                 <nav id="destinations" aria-label="Destinations"></nav>
                 <p id="avancement"></p>
+              </div>
+              <div class="guide">
+                <img id="portrait-carte" alt="">
+                <div class="bulle">
+                  <span class="etiquette" id="nom-guide-carte"></span>
+                  <p class="parole" id="conseil-carte"></p>
+                </div>
               </div>
             </div>
 

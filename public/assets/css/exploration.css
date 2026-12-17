@@ -1,11 +1,13 @@
-/* Cadre commun aux coordonnées des boutons et à l’image. */
-.carte { position: relative; container-type: inline-size; }
-/* Le format 3:2 reste stable quand la fenêtre change de largeur. */
-.plan { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
-/* Recadrage identique à la référence, centré sur les coordonnées SQL. */
-.plan img { max-width: none; display: block; width: 105.82%; height: 100%; margin-left: -2.91%; }
-.nuit .plan img { filter: brightness(.58) saturate(.85) hue-rotate(15deg); }
-.repere, .destination {
+/* Les commandes et le guide se superposent au décor sans agrandir la page. */
+#exploration { position: relative; }
+#exploration [hidden] { display: none !important; }
+:where(.carte, .barre-visite, .scene) {
+    font: 400 clamp(10px, .8333vw, 18px)/1.4 var(--police-exploration);
+    color: var(--texte-encre);
+}
+:where(.carte, .barre-visite, .scene) * { box-sizing: border-box; }
+:where(.carte, .scene) :is(h1, p) { margin: 0; font-weight: normal; }
+:where(.carte, .barre-visite, .scene) button {
     border: 0;
     background: transparent;
     padding: 0;
@@ -13,50 +15,252 @@
     font: inherit;
     color: inherit;
 }
+:where(.carte, .barre-visite, .scene) button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px white;
+}
+.carte { box-sizing: border-box; position: relative; height: 100dvh; }
+.plan { position: relative; width: 100%; height: 100%; overflow: clip; }
+.plan img { display: block; height: 100%; width: 105.82%; max-width: none; margin-left: -2.91%; }
+.nuit .plan img { filter: brightness(.58) saturate(.85) hue-rotate(15deg); }
 .repere {
     position: absolute;
-    /* Centrer le bouton sur le point et non sur son coin supérieur gauche. */
     transform: translate(-50%, -50%);
-    width: max(40px, 7.64%);
+    width: min(7.64vw, 16dvh);
+    --marge-repere: max(26px, min(4.42vw, 9.24dvh) + 5px);
     aspect-ratio: 110 / 127;
-    background: url(../images/interface/repere.svg) center / contain no-repeat;
+    min-width: 40px;
+    background: url("../images/interface/repere.svg") center top / 107% 103% no-repeat;
+    border-radius: 40%;
 }
 .repere.verrouille {
-    background-image: url(../images/interface/cadenas.webp);
-    background-size: max(28px, 50%);
+    /* Même bouton, même centre et même cible tactile dans les deux états. */
+    background: url("../images/interface/cadenas.webp") center / max(49.09%, 28px) auto no-repeat;
+    image-rendering: pixelated;
 }
+.repere:hover, .repere:focus-visible {
+    filter: drop-shadow(0 0 7px var(--papier-reflet)) brightness(1.14);
+}
+.repere:active { transform: translate(-50%, -48%); }
 .parchemin {
-    box-sizing: border-box;
     position: absolute;
-    top: 8%;
-    left: 5%;
-    width: 29%;
-    padding: 3.2% 2.4%;
-    background: url(../images/interface/parchemin.svg) center / 100% 100% no-repeat;
-    color: #38281a;
-    font-size: 1.4cqw;
+    width: 27.5%;
+    top: 8.33%;
+    left: 5.35%;
+    background: url("../images/interface/parchemin.svg") center / 100% 100% no-repeat;
+    padding: min(2.98vw, 6dvh) 2% min(2.8vw, 6dvh);
+    font-size: min(1.111vw, 2.5dvh);
 }
-.parchemin h1 { margin: 0 0 .4em; font-size: 2em; }
-.parchemin h1 small { display: block; font-size: .45em; text-transform: uppercase; }
+.parchemin h1 { font-size: min(2.22vw, 4dvh); line-height: 1.1; }
+.parchemin h1 small {
+    display: block;
+    text-transform: uppercase;
+    font-size: .833vw;
+    margin-bottom: 1vw;
+}
+#destinations { margin-top: 1.03vw; }
 .destination {
+    width: 100%;
+    min-height: min(3.61vw, 8dvh);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    min-height: max(44px, 3.8cqw);
     text-align: left;
+    gap: 5px;
+}
+.destination span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding-block: 4px;
+}
+.destination small {
+    flex-shrink: 0;
+    font-size: max(8px, .556vw);
+    text-transform: uppercase;
 }
 .destination small.vu {
-    padding: .3em .6em .3em 1.6em;
-    background: url(../images/interface/coche.svg) .35em center / 1em no-repeat,
-                url(../images/interface/vu.svg) center / 100% 100% no-repeat;
+    color: var(--decouverte-statut);
+    padding: .38vw .5vw .38vw 1.45vw;
+    background: url("../images/interface/coche.svg") 15% center / .83vw no-repeat,
+        url("../images/interface/vu.svg") center / 100% 100% no-repeat;
 }
-.destination:hover, .destination:focus-visible { color: #96251a; text-decoration: underline; }
-.carte button:focus-visible { outline: 3px solid #163b81; box-shadow: 0 0 0 5px white; }
-.repere:hover, .repere:focus-visible { filter: drop-shadow(0 0 5px white); }
-#avancement { margin: .75em 0 0; font-size: .9em; }
-/* Sur petit écran, la liste passe sous la carte pour libérer les repères. */
-@container (max-width: 900px) {
-    .parchemin { position: static; width: min(100%, 430px); margin: 0 auto; padding: 36px 32px; font-size: 16px; }
-    .destination { min-height: 46px; }
+.destination.verrouille { color: var(--texte-secondaire); font-size: 75%; }
+.destination:hover, .destination:focus-visible { color: var(--texte-accent-rouge); }
+#avancement { font-size: .833vw; color: var(--texte-secondaire); margin-top: .77vw; }
+
+/* La même bascule pilote la carte et les rencontres. */
+.barre-visite {
+    display: flex;
+    align-items: center;
+    gap: min(1vw, var(--espace-sm));
+    z-index: 2;
+}
+#exploration:has(#carte:not([hidden])) .barre-visite {
+    position: absolute;
+    top: 3.75dvh;
+    right: 2.5%;
+}
+#exploration:has(#scene:not([hidden])) .quitter { display: none; }
+.barre-visite .outil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fond, url("../images/interface/versions.svg")) center / 100% 100% no-repeat;
+    font-size: inherit;
+    min-height: max(44px, 4.58vw);
+    gap: min(var(--espace-sm), .83vw);
+    padding-inline: 8px;
+}
+.barre-visite .outil::before, .moment button::before {
+    content: "";
+    background: center / contain no-repeat;
+    display: block;
+    width: 2em;
+    height: 2em;
+}
+.barre-visite .quitter { width: max(140px, 14vw); min-height: max(44px, 4.167vw); }
+.moment {
+    display: flex;
+    position: relative;
+    isolation: isolate;
+    background: url("../images/interface/rail.svg") center / 100% 100%;
+    width: max(154px, 13.61vw);
+    height: max(46px, 4.167vw);
+    padding: max(4px, .417vw);
+    gap: .28vw;
+}
+.moment::before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    inset: 10% 51% 10% 3%;
+    background: url("../images/interface/pastille.svg") center / 100% 100%;
+    transition: transform .25s;
+}
+.nuit .moment::before { transform: translateX(104%); filter: hue-rotate(180deg) saturate(.6) brightness(.42); }
+.moment button {
+    z-index: 1;
+    color: var(--texte-sur-fond-sombre);
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .52vw;
+}
+.moment button::before { width: 1.67em; height: 1.67em; }
+.moment button:first-child::before { background-image: url("../images/interface/soleil.svg"); }
+.moment button:last-child::before { background-image: url("../images/interface/lune.svg"); }
+.moment button:first-child[aria-pressed="true"] { color: var(--texte-secondaire); }
+.nuit .moment button:first-child::before { filter: brightness(2); }
+.barre-visite .quitter::before { background-image: url("../images/interface/fleche-carte.svg"); }
+.barre-visite .outil:hover { filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+    .moment::before { transition: none; }
+}
+
+.etiquette {
+    padding: .35em .72em;
+    border: 1px solid var(--papier-bordure);
+    border-radius: 4px;
+    color: var(--texte-sur-fond-sombre);
+    background-color: var(--mode-nuit);
+    width: fit-content;
+    line-height: 1.35;
+}
+.guide {
+    z-index: 1;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    margin: 0 0 2.09vh 1.25%;
+    display: flex;
+    align-items: end;
+    width: 46.5%;
+}
+.guide > img { width: 18.1%; }
+.bulle {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0 0 .45vw -1vw;
+    background: url("../images/interface/dialogue.svg") center / 100% 100% no-repeat;
+}
+.bulle .etiquette {
+    position: absolute;
+    top: 0;
+    transform: translateY(-85%);
+    left: 1vw;
+    padding-inline: var(--espace-sm);
+}
+.parole {
+    text-align: left;
+    padding: max(12px, 1.3vw) 1.4vw max(8px, .95vw);
+    line-height: 1.4;
+    width: 100%;
+    min-height: 4.93vw;
+    max-height: 24vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+#ouvrir-pokedex {
+    width: clamp(44px, min(8.5vw, 17dvh), 175px);
+    right: 2.5%;
+    bottom: 2.5dvh;
+}
+@media (max-width: 1150px) {
+    .parchemin { left: 2%; width: 33%; font-size: min(1.25vw, 2.5dvh); }
+    .parchemin h1 small, #avancement { font-size: 1vw; }
+    .destination small { font-size: 7px; }
+    .barre-visite .quitter { width: 12vw; min-width: 112px; }
+    .moment { width: 138px; }
+    .moment button::before { width: 1.2em; }
+}
+@media (max-width: 1010px) and (min-aspect-ratio: 6/5) {
+    #exploration:has(#carte:not([hidden])) .barre-visite {
+        top: 1.5dvh;
+        right: 1%;
+        gap: 4px;
+        font-size: 9px;
+    }
+    .carte .guide { font-size: 9px; }
+    .barre-visite .quitter { min-width: 90px; }
+    .moment { width: 114px; }
+    .parchemin { font-size: clamp(9px, 1.25vw, 2.5dvh); }
+    .parchemin h1 small, #avancement { font-size: max(8px, 1vw); }
+}
+@media (max-width: 810px) and (min-aspect-ratio: 6/5) {
+    .carte { padding-top: 54px; background: var(--mode-nuit); }
+    .carte .parchemin { top: 17%; padding-block: 4dvh; }
+    .carte .guide { font-size: 8px; margin-bottom: 1dvh; }
+    .carte .destination { min-height: 6.8dvh; }
+    .carte .parole { padding-block: 11px 6px; }
+}
+/* En portrait, le plan conserve ses cinq cibles au-dessus de la liste. */
+@media (max-aspect-ratio: 6/5), (max-width: 740px) and (orientation: portrait) {
+    .carte { padding-top: 54px; background: var(--mode-nuit); color: var(--texte-encre); }
+    #exploration:has(#carte:not([hidden])) .barre-visite { top: 4px; right: 50%; transform: translateX(50%); gap: 10px; }
+    .barre-visite .quitter { min-width: 124px; }
+    .plan { height: 43%; }
+    .guide { font-size: clamp(9px, 1.5dvh, 12px); }
+    .parchemin {
+        top: auto;
+        bottom: 18%;
+        width: min(96%, 460px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 2.5dvh min(6%, 34px);
+        font-size: clamp(10px, 1.6dvh, 14px);
+    }
+    .parchemin h1 { font-size: 1.3em; }
+    .parchemin h1 small { display: inline; margin-right: 1em; font-size: .66em; }
+    .destination { min-height: 4.5dvh; }
+    .destination small, #avancement { font-size: .8em; }
+    .destination small.vu { padding: .5em 1em .5em 2em; background-size: 1em, 100% 100%; }
+    .guide { width: calc(95% - 50px); }
+    .guide > img { max-width: 12dvh; }
+    .parole { padding: 14px 12px 9px; max-height: 14dvh; }
 }

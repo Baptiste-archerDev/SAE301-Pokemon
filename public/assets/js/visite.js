@@ -2,7 +2,7 @@ import { afficherLieu, afficherGuide } from './scene.js';
 import { ouvrirFiche } from './pokedex.js';
 
 // Le même lieu produit une épingle et une ligne de la liste.
-function afficherCarte(lieux, visite, choisirLieu) {
+function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
     const plan = document.querySelector('#plan');
     const destinations = document.querySelector('#destinations');
     const modeleRepere = document.querySelector('#modele-repere');
@@ -21,9 +21,9 @@ function afficherCarte(lieux, visite, choisirLieu) {
         ligne.id = 'destination-' + lieu.id;
 
         repere.style.left = lieu.x + '%';
-        repere.style.top = lieu.y + '%';
+        repere.style.top = 'clamp(var(--marge-repere), ' + lieu.y + '%, 100% - var(--marge-repere))';
 
-        const etat = lieu.verrouille ? 'Verrouillé' : (lieu.trouves > 0 ? 'Vu' : '');
+        const etat = lieu.verrouille ? 'Verrouillé · ' + visite.ordinaires + '/8' : (lieu.trouves > 0 ? 'Vu' : '');
         ligne.querySelector('span').textContent = lieu.verrouille ? '???' : lieu.nom;
         const statut = ligne.querySelector('small');
         statut.textContent = etat;
@@ -31,7 +31,7 @@ function afficherCarte(lieux, visite, choisirLieu) {
 
         // Un bouton natif réagit aussi à Entrée et Espace, sans écouteur clavier supplémentaire.
         for (const bouton of [repere, ligne]) {
-        const libelle = lieu.verrouille ? 'Lieu inconnu · Verrouillé' : lieu.nom + (etat ? ' · ' + etat : '');
+            const libelle = lieu.verrouille ? 'Lieu inconnu · ' + etat : lieu.nom + (etat ? ' · ' + etat : '');
             bouton.type = 'button';
             bouton.setAttribute('aria-label', libelle);
             bouton.title = libelle;
@@ -46,12 +46,12 @@ function afficherCarte(lieux, visite, choisirLieu) {
         if (boutonActif.id === repere.id) repere.focus({ preventScroll: true });
         if (boutonActif.id === ligne.id) ligne.focus({ preventScroll: true });
     }
-    // Le serveur indique si la grotte est accessible pour cette visite.
-    const grotte = lieux.find(lieu => lieu.grotte);
-    let etape = '';
-    if (visite.total === 9) etape = ' · Pokédex complet';
-    else if (grotte) etape = grotte.verrouille ? ' · Grotte verrouillée' : ' · Grotte ouverte';
-    document.querySelector('#avancement').textContent = visite.ordinaires + ' / 8 découvertes ordinaires' + etape;
+    const ordinaires = lieux.filter(lieu => !lieu.grotte);
+    const vus = ordinaires.filter(lieu => lieu.trouves > 0).length;
+    $('#avancement').textContent = vus + '/' + ordinaires.length + ' lieux découverts';
+    $('#nom-guide-carte').textContent = visite.compagnon.nom;
+    $('#portrait-carte').src = visite.compagnon.image;
+    $('#conseil-carte').textContent = conseil;
 }
 
 // Le numéro et le jeton restent dans cet onglet. Seul le serveur gère le cookie.
@@ -140,18 +140,23 @@ function initialiserVisite() {
     cartes[centre].focus();
   }
 
-  const boutonMoment = $('#moment');
+  const moments = $$('.moment button', exploration);
   let moment;
   let lieuActif;
 
   function reglerMoment(valeur) {
     moment = valeur;
     $('#carte').classList.toggle('nuit', moment === 'Nuit');
-    boutonMoment.textContent = moment === 'Jour' ? 'Passer à la nuit' : 'Revenir au jour';
+    exploration.classList.toggle('nuit', moment === 'Nuit');
+    for (const bouton of moments) {
+      bouton.setAttribute('aria-pressed', String(bouton.dataset.moment === moment));
+    }
   }
 
-  boutonMoment.onclick = () => executer(async () => {
-    const demande = { moment: moment === 'Jour' ? 'Nuit' : 'Jour' };
+  $('.moment', exploration).onclick = evenement => executer(async () => {
+    const choix = evenement.target.dataset.moment;
+    if (!choix || choix === moment) return;
+    const demande = { moment: choix };
     // Sans identifiant de lieu, le serveur renvoie la carte.
     if (!$('#scene').hidden) demande.lieu_id = lieuActif;
     const resultat = await appelApi('api/moment.php', {
@@ -160,7 +165,7 @@ function initialiserVisite() {
     });
     reglerMoment(resultat.visite.moment);
     if (resultat.lieux) {
-      afficherCarte(resultat.lieux, resultat.visite, choisirLieu);
+      afficherCarte(resultat, choisirLieu);
     } else if (!$('#scene').hidden) {
       // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
       const affiche = await presenterScene(resultat);
@@ -186,9 +191,9 @@ function initialiserVisite() {
         // Le serveur décide des lieux vus et du déverrouillage de la grotte.
         try {
           const carte = await appelApi('api/carte.php');
-          afficherCarte(carte.lieux, carte.visite, choisirLieu);
+          afficherCarte(carte, choisirLieu);
         } catch {
-          $('#bilan-visite').textContent += ' · Découverte enregistrée, carte à actualiser.';
+          $('#conseil-carte').textContent = 'Découverte enregistrée, carte à actualiser.';
         }
       });
     });
@@ -213,7 +218,7 @@ function initialiserVisite() {
     // Conserver l’écran précédent si la carte ne peut pas être chargée.
     const carte = await appelApi('api/carte.php');
     const progression = carte.visite;
-    afficherCarte(carte.lieux, progression, choisirLieu);
+    afficherCarte(carte, choisirLieu);
     reglerMoment(progression.moment);
     accueil.hidden = true;
     selection.hidden = true;
@@ -271,14 +276,23 @@ function initialiserVisite() {
     await afficherVisite(visite);
   });
 
-  retour.onclick = () => executer(async () => {
-    garderAcces({});
-    selection.hidden = true;
-    accueil.hidden = false;
-    reprendre.hidden = true;
-    $('.version-link', accueil).focus();
-    await verifierSauvegarde();
-  });
+  function quitterVisite() {
+    return executer(async () => {
+      if (!exploration.hidden && !window.confirm('Retourner au choix des versions ? Sans cookie, ta progression sera perdue.')) return;
+      exploration.hidden = true;
+      brouillons.clear();
+      garderAcces({});
+      selection.hidden = true;
+      accueil.hidden = false;
+      reprendre.hidden = true;
+      $('.version-link', accueil).focus();
+      await verifierSauvegarde();
+    });
+  }
+
+  $('#versions').onclick = quitterVisite;
+  retour.onclick = quitterVisite;
+
 
   executer(verifierSauvegarde);
 }
