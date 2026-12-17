@@ -144,4 +144,18 @@ class DepotVisites extends Depot
         $visite->decouvertes = $decouvertes;
         return $rencontres;
     }
+
+    // On lit seulement l'anecdote du compagnon choisi pour ce lieu.
+    public function anecdote(Lieu $lieu, Compagnon $compagnon): ?Anecdote
+    {
+        $ligne = $this->ligne(
+            'SELECT id, texte FROM anecdotes WHERE lieu_id = ? AND compagnon_id = ? ORDER BY id LIMIT 1',
+            [$lieu->id, $compagnon->id]
+        );
+
+        if ($ligne === null) {
+            return null;
+        }
+        return new Anecdote((int) $ligne['id'], $ligne['texte'], $lieu->id, $compagnon->id);
+    }
 }

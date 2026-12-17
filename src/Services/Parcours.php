@@ -50,27 +50,131 @@ final class Parcours
             ];
         }
 
-        // Le compagnon shiny a des répliques en plus sur la carte.
-        $secret = null;
-        $reprise = 'reprise';
-        if ($visite->estShiny()) {
-            $secret = [
-                'tour' => 'tour',
-                'texte' => $compagnon->dire('tour'),
-                'encore' => $compagnon->dire('encore'),
-                'finale' => $compagnon->dire('finale')
-            ];
-            if (count($visite->decouvertes) === 9) {
-                $reprise = 'finaleReprise';
-            }
-        }
+        $reprise = $visite->estShiny() && count($visite->decouvertes) === 9 ? 'finaleReprise' : 'reprise';
 
         return [
             'visite' => $visite->presente(),
             'lieux' => $points,
             'conseil' => $compagnon->conseil($visite),
             'reprise' => $compagnon->dire($reprise),
-            'secret' => $secret
+            'secret' => $this->secret()
+        ];
+    }
+
+    // On vérifie l'accès même si le joueur écrit directement le numéro du lieu dans l'URL.
+    public function lieu(int $id): Lieu
+    {
+        if ($this->visite->compagnon === null) {
+            throw new ErreurSite('Choisis un compagnon avant de visiter un lieu.', 403);
+        }
+
+        $lieu = $this->lieux[$id] ?? null;
+        if ($lieu === null || !$lieu->actif) {
+            throw new ErreurSite('Ce lieu est indisponible.', 404);
+        }
+        if (!$this->visite->peutAcceder($lieu)) {
+            throw new ErreurSite('La grotte s’ouvre après huit découvertes ordinaires.', 403);
+        }
+        return $lieu;
+    }
+
+    // Le décor et le Pokémon dépendent du moment enregistré dans la visite.
+    public function scene(int $id): array
+    {
+        $lieu = $this->lieu($id);
+        $visite = $this->visite;
+        $compagnon = $visite->compagnon;
+
+        foreach ($this->rencontres as $rencontre) {
+            if ($rencontre->lieu !== $lieu || !$rencontre->estDisponible($visite)) {
+                continue;
+            }
+
+            $pokemon = $rencontre->pokemon;
+            $anecdote = $this->depot->anecdote($lieu, $compagnon);
+            return [
+                'visite' => $visite->presente(),
+                'lieu' => [
+                    'id' => $lieu->id,
+                    'nom' => $lieu->nom,
+                    'description' => $lieu->description,
+                    'image' => $lieu->image($visite->moment),
+                    'nuitIllustree' => (bool) $lieu->imageNuit,
+                    'grotte' => $lieu->estGrotte()
+                ],
+                'rencontre' => [
+                    'id' => $rencontre->id,
+                    'pokemon' => $pokemon->fiche(),
+                    'decouvert' => isset($visite->decouvertes[$pokemon->id])
+                ],
+                'anecdote' => $anecdote?->lire(),
+                'conseil' => $this->conseilDuLieu($rencontre),
+                'secret' => $this->secret($lieu),
+                // Les notes seront chargées quand le journal sera disponible.
+                'notes' => []
+            ];
+        }
+
+        throw new ErreurSite('Aucune rencontre disponible dans ce lieu.', 404);
+    }
+
+    private function conseilDuLieu(Rencontre $rencontre): string
+    {
+        $visite = $this->visite;
+        $compagnon = $visite->compagnon;
+        if ($rencontre->lieu->estGrotte()) {
+            return $compagnon->dire(count($visite->decouvertes) === 9 ? 'fin' : $rencontre->pokemon->nom);
+        }
+        if ($visite->compterOrdinaires() === 8) {
+            return $compagnon->conseil($visite);
+        }
+
+        // Si le Pokémon présent est déjà connu, on cherche ce qui reste à découvrir.
+        if (!isset($visite->decouvertes[$rencontre->pokemon->id])) {
+            return $compagnon->dire('repere');
+        }
+
+        $destination = null;
+        foreach ($this->rencontres as $autre) {
+            if ($autre->estLegendaire() || isset($visite->decouvertes[$autre->pokemon->id])) {
+                continue;
+            }
+            // On conseille d'abord de revenir au même endroit à l'autre moment.
+            if ($autre->lieu === $rencontre->lieu) {
+                return $compagnon->dire($autre->moment === 'Jour' ? 'jour' : 'nuit');
+            }
+            $destination ??= $autre->lieu->nom;
+        }
+
+        // Un lieu ajouté plus tard peut ne pas avoir de réplique personnalisée.
+        return match ($destination) {
+            'Forêt d’Empoigne', 'Désert Délassant', 'Mont Foré', 'Volucité' => $compagnon->dire($destination),
+            null => $compagnon->dire('complet'),
+            default => $compagnon->dire('suite')
+        };
+    }
+
+    // Sur la carte et dans les lieux, seul un compagnon shiny propose ces dialogues.
+    private function secret(?Lieu $lieu = null): ?array
+    {
+        if (!$this->visite->estShiny()) {
+            return null;
+        }
+        $compagnon = $this->visite->compagnon;
+        $tour = match ($lieu?->nom) {
+            'Forêt d’Empoigne' => 'foret',
+            'Désert Délassant' => 'desert',
+            'Mont Foré' => 'mont',
+            'Volucité' => 'ville',
+            'Grotte légendaire' => 'grotte',
+            default => 'tour'
+        };
+
+        return [
+            'tour' => $tour,
+            'texte' => $compagnon->dire($tour === 'grotte' ? 'grotteShiny' : $tour),
+            'encore' => $compagnon->dire('encore'),
+            'finale' => $compagnon->dire('finale')
         ];
     }
 }
