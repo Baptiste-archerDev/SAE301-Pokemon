@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="176" height="66" viewBox="0 0 176 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Contour du bouton" clip-path="url(#clip0_0_125)">
+<path id="Vector" d="M10 0H166V2H174V10H176V56H174V64H166V66H10V64H2V56H0V10H2V2H10V0Z" fill="#472F1F"/>
+<path id="Vector_2" d="M10 3H166V5H171V10H173V56H171V61H166V63H10V61H5V56H3V10H5V5H10V3Z" fill="#FFE6AC"/>
+<path id="Vector_3" d="M12 5H164V7H169V12H171V54H169V59H164V61H12V59H7V54H5V12H7V7H12V5Z" fill="#F2B54C"/>
+<path id="Vector_4" d="M12 6H164V8H168V12H170V54H168V58H164V60H12V58H8V54H6V12H8V8H12V6Z" fill="#FFF4D9"/>
+</g>
+<defs>
+<clipPath id="clip0_0_125">
+<rect width="176" height="66" fill="white"/>
+</clipPath>
+</defs>
+</svg>
