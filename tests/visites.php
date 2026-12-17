@@ -171,58 +171,57 @@ try {
         }
     }
     $rencontres[] = [5, 'Jour'];
-    $attendus = [];
-    foreach ($rencontres as $index => [$lieuId, $moment]) {
-        $scene = lireApi('moment.php', $noir, 200, 'POST', ['moment' => $moment, 'lieu_id' => $lieuId]);
-        $choix = ['lieu_id' => $lieuId, 'rencontre_id' => $scene['rencontre']['id']];
-        $ajout = lireApi('decouvertes.php', $noir, 200, 'POST', $choix);
-        $double = lireApi('decouvertes.php', $noir, 200, 'POST', $choix);
-        verifierParcours(!$ajout['deja'] && $double['deja'] && $ajout['visite']['total'] === $index + 1
-            && $double['visite'] === $ajout['visite'], "Un seul ajout au lieu $lieuId de $moment");
-        $attendus[$lieuId] = ($attendus[$lieuId] ?? 0) + 1;
-        $total = $index + 1;
-        if (!in_array($total, [1, 7, 8, 9], true)) {
-            continue;
-        }
-
-        if ($total === 1) {
-            $foret = lireApi('lieu.php?id=1', $noir);
-            verifierParcours($foret['rencontre']['decouvert'] && !lireApi('lieu.php?id=1', $blanc)['rencontre']['decouvert'],
-                'La découverte reste liée à la bonne visite');
-        }
-        if ($total === 7) {
-            lireApi('lieu.php?id=5', $noir, 403);
-            lireApi('decouvertes.php', $noir, 403, 'POST', ['lieu_id' => 5, 'rencontre_id' => $jour]);
-            echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
-        }
-        if ($total >= 8) {
-            $grotte = lireApi('lieu.php?id=5', $noir);
-            verifierParcours($grotte['rencontre']['pokemon']['nom'] === 'Zekrom'
-                && $grotte['rencontre']['decouvert'] === ($total === 9), 'Rencontre légendaire en version Noir');
-        }
-
-        $carte = lireApi('carte.php', $noir);
-        verifierParcours($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
-            "Compteurs pour $total Pokémon");
-        foreach ($carte['lieux'] as $lieu) {
-            if ($lieu['trouves'] !== ($attendus[$lieu['id']] ?? 0)) {
-                throw new RuntimeException('Nombre de découvertes incorrect pour ' . $lieu['nom']);
+    foreach (['Noir' => 'Zekrom', 'Blanc' => 'Reshiram'] as $version => $legendaire) {
+        $acces = $parties[$version];
+        verifierParcours(lireApi('carte.php', $acces)['visite']['total'] === 0,
+            "La version $version démarre sans découverte de l’autre visite");
+        $attendus = [];
+        foreach ($rencontres as $index => [$lieuId, $moment]) {
+            $scene = lireApi('moment.php', $acces, 200, 'POST', ['moment' => $moment, 'lieu_id' => $lieuId]);
+            $choix = ['lieu_id' => $lieuId, 'rencontre_id' => $scene['rencontre']['id']];
+            $ajout = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
+            $double = lireApi('decouvertes.php', $acces, 200, 'POST', $choix);
+            verifierParcours(!$ajout['deja'] && $double['deja'] && $ajout['visite']['total'] === $index + 1
+                && $double['visite'] === $ajout['visite'], "Un seul ajout au lieu $lieuId de $moment");
+            $attendus[$lieuId] = ($attendus[$lieuId] ?? 0) + 1;
+            $total = $index + 1;
+            if (!in_array($total, [1, 7, 8, 9], true)) {
+                continue;
             }
-            if ($lieu['grotte']) {
-                verifierParcours($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
+
+            if ($total === 1 && $version === 'Noir') {
+                $foret = lireApi('lieu.php?id=1', $acces);
+                verifierParcours($foret['rencontre']['decouvert'] && !lireApi('lieu.php?id=1', $blanc)['rencontre']['decouvert'],
+                    'La découverte reste liée à la bonne visite');
+            }
+            if ($total === 7) {
+                lireApi('lieu.php?id=5', $acces, 403);
+                lireApi('decouvertes.php', $acces, 403, 'POST', ['lieu_id' => 5, 'rencontre_id' => $jour]);
+                echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
+            }
+            if ($total >= 8) {
+                $grotte = lireApi('lieu.php?id=5', $acces);
+                verifierParcours($grotte['rencontre']['pokemon']['nom'] === $legendaire
+                    && $grotte['rencontre']['decouvert'] === ($total === 9), "Rencontre légendaire en version $version");
+            }
+
+            $carte = lireApi('carte.php', $acces);
+            verifierParcours($carte['visite']['total'] === $total && $carte['visite']['ordinaires'] === min(8, $total),
+                "Compteurs pour $total Pokémon");
+            foreach ($carte['lieux'] as $lieu) {
+                if ($lieu['trouves'] !== ($attendus[$lieu['id']] ?? 0)) {
+                    throw new RuntimeException('Nombre de découvertes incorrect pour ' . $lieu['nom']);
+                }
+                if ($lieu['grotte']) {
+                    verifierParcours($lieu['verrouille'] === ($total < 8), "État de la grotte à $total");
+                }
             }
         }
+        $pokedex = lireApi('pokedex.php', $acces);
+        $noms = array_column($pokedex['fiches'], 'nom');
+        verifierParcours($pokedex['total'] === 9 && count(array_unique($noms)) === 9
+            && end($noms) === $legendaire, "Pokédex $version complet avec $legendaire en dernier");
     }
-    verifierParcours(lireApi('carte.php', $blanc)['visite']['total'] === 0,
-        'Les neuf découvertes de Noir restent séparées de Blanc');
-
-    // Avec les huit Pokémon ordinaires de Blanc, la grotte doit proposer Reshiram.
-    $ordinaires = $bdd->prepare("INSERT INTO decouvertes (visite_id, rencontre_id, pokemon_id)
-        SELECT ?, id, pokemon_id FROM rencontres WHERE actif = 1 AND mode = 'Blanc' AND condition_acces = 0");
-    $ordinaires->execute([$blanc['id']]);
-    $grotte = lireApi('lieu.php?id=5', $blanc);
-    verifierParcours($grotte['rencontre']['pokemon']['nom'] === 'Reshiram'
-        && !$grotte['rencontre']['decouvert'], 'Rencontre légendaire en version Blanc');
 } finally {
     // Ces deux visites sont temporaires. On retire seulement les données créées par le test.
     $retirer = $bdd->prepare('DELETE FROM decouvertes WHERE visite_id = ?');
