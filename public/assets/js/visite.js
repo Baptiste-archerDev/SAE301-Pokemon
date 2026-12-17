@@ -1,4 +1,5 @@
-import { afficherLieu } from './scene.js';
+import { afficherLieu, afficherGuide } from './scene.js';
+import { ouvrirFiche } from './pokedex.js';
 
 // Le même lieu produit une épingle et une ligne de la liste.
 function afficherCarte(lieux, ordinaires, choisirLieu) {
@@ -30,7 +31,7 @@ function afficherCarte(lieux, ordinaires, choisirLieu) {
 
         // Un bouton natif réagit aussi à Entrée et Espace, sans écouteur clavier supplémentaire.
         for (const bouton of [repere, ligne]) {
-            const libelle = lieu.nom + (etat ? ' · ' + etat : '');
+        const libelle = lieu.verrouille ? 'Lieu inconnu · Verrouillé' : lieu.nom + (etat ? ' · ' + etat : '');
             bouton.type = 'button';
             bouton.setAttribute('aria-label', libelle);
             bouton.title = libelle;
@@ -137,7 +138,7 @@ function initialiserVisite() {
       afficherCarte(resultat.lieux, resultat.visite.ordinaires, choisirLieu);
     } else if (!$('#scene').hidden) {
       // Ne pas rouvrir le lieu si le joueur est revenu à la carte.
-      const affiche = await afficherLieu(resultat);
+      const affiche = await presenterScene(resultat);
       if (!affiche && !$('#scene').hidden) {
         $('#retour-carte').click();
         $('#etat-scene').textContent = 'Décor indisponible. Rouvre le lieu pour réessayer.';
@@ -145,12 +146,35 @@ function initialiserVisite() {
     }
   });
 
+  function afficherBilan(progression) {
+    $('#bilan-visite').textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
+      + ' · Pokémon découverts : ' + progression.total;
+  }
+
+  function presenterScene(scene) {
+    return afficherLieu(scene, rencontre => {
+      ouvrirFiche(rencontre.pokemon, scene, async ajout => {
+        afficherBilan(ajout.visite);
+        if (!$('#scene').hidden && lieuActif === scene.lieu.id && moment === scene.visite.moment) {
+          afficherGuide(ajout.visite.compagnon, scene.anecdote, ajout.conseil, true);
+        }
+        // Le serveur décide des lieux vus et du déverrouillage de la grotte.
+        try {
+          const carte = await appelApi('api/carte.php');
+          afficherCarte(carte.lieux, carte.visite.ordinaires, choisirLieu);
+        } catch {
+          $('#bilan-visite').textContent += ' · Découverte enregistrée, carte à actualiser.';
+        }
+      });
+    });
+  }
+
   function choisirLieu(lieu) {
     executer(async () => {
       // Le serveur vérifie aussi le verrou de la grotte.
       const scene = await appelApi('api/lieu.php?id=' + lieu.id);
       reglerMoment(scene.visite.moment);
-      if (await afficherLieu(scene)) lieuActif = lieu.id;
+      if (await presenterScene(scene)) lieuActif = lieu.id;
     });
   }
 
@@ -169,10 +193,8 @@ function initialiserVisite() {
     accueil.hidden = true;
     selection.hidden = true;
     exploration.hidden = false;
-    const bilan = $('#bilan-visite');
-    bilan.textContent = 'Version ' + progression.mode + ' · ' + progression.compagnon.nom
-      + ' · Pokémon découverts : ' + progression.total;
-    bilan.focus();
+    afficherBilan(progression);
+    $('#bilan-visite').focus();
   }
 
   // Au chargement, on vérifie seulement si une reprise est possible.
