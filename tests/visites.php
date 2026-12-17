@@ -151,14 +151,34 @@ try {
     lireApi('lieu.php?id=1', ['id' => $noir['id'], 'jeton' => $blanc['jeton']], 401);
     echo "OK : identifiants invalides, lieu absent et mauvais jeton refusés" . PHP_EOL;
 
-    // On simule les découvertes de Noir pour vérifier le cadenas sans attendre la route d'ajout.
-    $rencontres = $bdd->query("SELECT id, pokemon_id, lieu_id FROM rencontres
-        WHERE actif = 1 AND mode = 'Noir' ORDER BY condition_acces, lieu_id, id")->fetchAll();
-    $ajouter = $bdd->prepare('INSERT INTO decouvertes (visite_id, rencontre_id, pokemon_id) VALUES (?, ?, ?)');
+    // Une rencontre ne peut pas être ajoutée depuis un autre lieu ou une autre version.
+    $jour = lireApi('lieu.php?id=1', $noir)['rencontre']['id'];
+    $essai = ['lieu_id' => 1, 'rencontre_id' => $jour];
+    lireApi('decouvertes.php', $noir, 405);
+    lireApi('decouvertes.php', [], 401, 'POST', $essai);
+    lireApi('decouvertes.php', $noir, 422, 'POST', ['lieu_id' => 1]);
+    lireApi('decouvertes.php', $blanc, 409, 'POST', $essai);
+    lireApi('decouvertes.php', $noir, 409, 'POST', ['lieu_id' => 2, 'rencontre_id' => $jour]);
+    lireApi('moment.php', $noir, 200, 'POST', ['moment' => 'Nuit']);
+    lireApi('decouvertes.php', $noir, 409, 'POST', $essai);
+    verifierParcours(lireApi('carte.php', $noir)['visite']['total'] === 0, 'Aucun ajout après les refus');
+
+    // On passe par les mêmes routes que le joueur pour remplir le Pokédex.
+    $rencontres = [];
+    foreach ([1, 2, 3, 4] as $lieuId) {
+        foreach (['Jour', 'Nuit'] as $moment) {
+            $rencontres[] = [$lieuId, $moment];
+        }
+    }
+    $rencontres[] = [5, 'Jour'];
     $attendus = [];
-    foreach ($rencontres as $index => $rencontre) {
-        $ajouter->execute([$noir['id'], $rencontre['id'], $rencontre['pokemon_id']]);
-        $lieuId = $rencontre['lieu_id'];
+    foreach ($rencontres as $index => [$lieuId, $moment]) {
+        $scene = lireApi('moment.php', $noir, 200, 'POST', ['moment' => $moment, 'lieu_id' => $lieuId]);
+        $choix = ['lieu_id' => $lieuId, 'rencontre_id' => $scene['rencontre']['id']];
+        $ajout = lireApi('decouvertes.php', $noir, 200, 'POST', $choix);
+        $double = lireApi('decouvertes.php', $noir, 200, 'POST', $choix);
+        verifierParcours(!$ajout['deja'] && $double['deja'] && $ajout['visite']['total'] === $index + 1
+            && $double['visite'] === $ajout['visite'], "Un seul ajout au lieu $lieuId de $moment");
         $attendus[$lieuId] = ($attendus[$lieuId] ?? 0) + 1;
         $total = $index + 1;
         if (!in_array($total, [1, 7, 8, 9], true)) {
@@ -172,6 +192,7 @@ try {
         }
         if ($total === 7) {
             lireApi('lieu.php?id=5', $noir, 403);
+            lireApi('decouvertes.php', $noir, 403, 'POST', ['lieu_id' => 5, 'rencontre_id' => $jour]);
             echo "OK : même en accès direct, la grotte reste fermée à sept" . PHP_EOL;
         }
         if ($total >= 8) {
@@ -192,7 +213,7 @@ try {
             }
         }
     }
-    verifierParcours(count($rencontres) === 9 && lireApi('carte.php', $blanc)['visite']['total'] === 0,
+    verifierParcours(lireApi('carte.php', $blanc)['visite']['total'] === 0,
         'Les neuf découvertes de Noir restent séparées de Blanc');
 
     // Avec les huit Pokémon ordinaires de Blanc, la grotte doit proposer Reshiram.

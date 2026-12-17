@@ -118,6 +118,35 @@ final class Parcours
         throw new ErreurSite('Aucune rencontre disponible dans ce lieu.', 404);
     }
 
+    public function ajouter(int $idLieu, int $idRencontre): array
+    {
+        $lieu = $this->lieu($idLieu);
+        $visite = $this->visite;
+        $rencontre = $this->rencontres[$idRencontre] ?? null;
+
+        // Le joueur a pu passer à la nuit depuis l'ouverture du lieu.
+        if ($rencontre === null || $rencontre->lieu !== $lieu || !$rencontre->estDisponible($visite)) {
+            throw new ErreurSite('Cette rencontre a changé. Rouvre le lieu.', 409);
+        }
+
+        // Un Pokémon ne compte qu'une fois dans le Pokédex de cette visite.
+        $idPokemon = $rencontre->pokemon->id;
+        $deja = isset($visite->decouvertes[$idPokemon]);
+        if (!$deja) {
+            // On réserve la neuvième place au légendaire de la grotte.
+            if (count($visite->decouvertes) >= 9 || (!$rencontre->estLegendaire() && $visite->compterOrdinaires() >= 8)) {
+                throw new ErreurSite('Toutes les fiches de cette catégorie sont déjà enregistrées.', 409);
+            }
+            $visite->decouvertes[$idPokemon] = $this->depot->decouvrir($visite, $rencontre);
+        }
+
+        return [
+            'deja' => $deja,
+            'visite' => $visite->presente(),
+            'conseil' => $this->conseilDuLieu($rencontre)
+        ];
+    }
+
     private function conseilDuLieu(Rencontre $rencontre): string
     {
         $visite = $this->visite;
