@@ -15,10 +15,9 @@
     <link rel="stylesheet" href="assets/css/exploration.css">
     <script defer src="assets/js/commun.js"></script>
     <script defer src="assets/js/api.js"></script>
-    <script defer src="assets/js/visite.js"></script>
+    <script type="module" src="assets/js/visite.js"></script>
 
     <link rel="stylesheet" href="assets/css/scene.css">
-    <script type="module" src="assets/js/scene.js"></script>
     <link rel="stylesheet" href="assets/css/fenetres.css">
     <script type="module" src="assets/js/pokedex.js"></script>
 </head>
@@ -135,6 +134,7 @@
         </section>
 
         <section id="exploration" hidden>
+            <button type="button" id="moment">Passer à la nuit</button>
             <p id="etat-scene" role="status"></p>
             <section id="scene" class="scene" hidden aria-labelledby="nom-lieu">
                 <div class="paysage">
