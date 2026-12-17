@@ -1,3 +1,5 @@
+import { animerDansLieu } from './animations.js';
+
 // La visite fournit le lieu et la rencontre correspondant au moment choisi.
 const element = id => document.getElementById(id);
 const scene = element('scene');
@@ -8,7 +10,6 @@ let origine;
 function reglerDescription(ouverte) {
     element('description').hidden = !ouverte;
     element('deplier').setAttribute('aria-expanded', String(ouverte));
-    element('deplier').textContent = ouverte ? 'Masquer la description' : 'Voir la description';
 }
 
 // Les répliques viennent de la visite, sans recopier les textes du serveur.
@@ -21,12 +22,11 @@ export function afficherGuide(compagnon, anecdote, conseil, decouvert) {
     element('nom-guide').textContent = compagnon.nom;
     const portrait = element('portrait-guide');
     portrait.hidden = !compagnon.image;
-    portrait.onerror = () => { portrait.hidden = true; };
-    if (compagnon.image) portrait.src = compagnon.image;
+    if (compagnon.image) animerDansLieu(portrait, compagnon.image);
 
     function parler(montrerConseil) {
         element('replique').textContent = montrerConseil ? conseil : anecdote;
-        bouton.textContent = montrerConseil ? 'Voir l’anecdote' : 'Voir le conseil';
+        bouton.setAttribute('aria-label', montrerConseil ? 'Voir l’anecdote' : 'Voir le conseil');
         bouton.onclick = () => parler(!montrerConseil);
     }
 
@@ -45,7 +45,7 @@ export async function afficherLieu(donnees, observer) {
     fond.alt = lieu.nom + ' · ' + visite.moment;
     if (lieu.image.startsWith('/assets/images/lieux/') && lieu.image.endsWith('.webp')) {
         const base = lieu.image.slice(0, -5);
-        fond.sizes = 'min(100vw, 96vh, 1200px)';
+        fond.sizes = 'max(100vw, 150vh)';
         fond.srcset = base + '-640.webp 640w, ' + base + '-960.webp 960w, ' + base + '.webp 1440w';
     }
     fond.src = lieu.image;
@@ -55,7 +55,11 @@ export async function afficherLieu(donnees, observer) {
     try {
         await Promise.all([fond.decode(), pokemon.decode()]);
     } catch {
-        if (numero === demande) etat.textContent = 'Image indisponible. Réessaie.';
+        if (numero === demande) {
+            element('message-visite').textContent = 'Image indisponible. Réessaie.';
+            element('erreur-visite').showModal();
+            etat.textContent = '';
+        }
         return false;
     }
     if (numero !== demande) return false;
@@ -64,12 +68,17 @@ export async function afficherLieu(donnees, observer) {
     if (entree) origine = depart;
     element('decor').replaceWith(fond);
     const bouton = element('rencontre');
+    animerDansLieu(pokemon, rencontre.pokemon.image);
     bouton.replaceChildren(pokemon);
     bouton.setAttribute('aria-label', 'Observer ' + rencontre.pokemon.nom);
     bouton.disabled = typeof observer !== 'function';
     bouton.onclick = bouton.disabled ? null : () => observer(rencontre);
     scene.dataset.decor = lieu.image.split('/').pop().split('.')[0];
     scene.classList.toggle('nuit', visite.moment === 'Nuit');
+    scene.classList.toggle('sans-nuit', !lieu.nuitIllustree);
+    const types = { foret: 'Forêt', desert: 'Désert', mont: 'Montagne', volucite: 'Ville' };
+    const decor = scene.dataset.decor.split('-')[0];
+    element('type-lieu').textContent = lieu.grotte ? 'Grotte' : types[decor] || 'Lieu';
     element('nom-lieu').textContent = lieu.nom;
     element('description').textContent = lieu.description;
     reglerDescription(false);

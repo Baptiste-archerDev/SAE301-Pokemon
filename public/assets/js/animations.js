@@ -1,7 +1,23 @@
 // Les boutons sont créés après le chargement de la page.
-const cible = '.carte-compagnon, #rencontre';
+const cible = '.carte-compagnon';
 const reduire = window.matchMedia('(prefers-reduced-motion: reduce)');
 const enCours = new Map();
+
+// Dans les lieux, les WebP de repos bouclent sans survol.
+// Si le sprite est absent ou si les animations sont réduites, garder l'image de l'API.
+export function animerDansLieu(image, source) {
+    image.dataset.original = source;
+    const nom = source.match(/(?:^|\/)(?:compagnons|pokemons)\/([a-z-]+)\.webp$/);
+    const fichier = nom && !reduire.matches
+        ? '/assets/images/animations/' + nom[1] + '-repos.webp'
+        : source;
+    if (image.getAttribute('src') === fichier) return;
+    image.onerror = () => {
+        if (image.getAttribute('src') !== source) image.src = source;
+        else if (image.id === 'portrait-guide') image.hidden = true;
+    };
+    image.src = fichier;
+}
 
 function arreter(image) {
     const animation = enCours.get(image);
@@ -46,5 +62,8 @@ export function activerAnimations() {
     // Si le réglage change, on remet tout de suite les images fixes.
     reduire.addEventListener('change', () => {
         for (const image of enCours.keys()) arreter(image);
+        for (const image of document.querySelectorAll('#scene img[data-original]')) {
+            animerDansLieu(image, image.dataset.original);
+        }
     });
 }

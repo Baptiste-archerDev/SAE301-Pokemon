@@ -83,34 +83,34 @@
 
         <section id="exploration" hidden>
             <div class="barre-visite">
+                <button type="button" class="outil retour-carte depuis-lieu" id="retour-carte">Carte</button>
                 <div class="moment" role="group" aria-label="Moment de la visite">
                     <button type="button" data-moment="Jour">Jour</button>
                     <button type="button" data-moment="Nuit" id="moment">Nuit</button>
                 </div>
+                <button type="button" class="outil mes-notes depuis-lieu" id="mes-notes" aria-haspopup="dialog">Mes notes</button>
+                <button type="button" class="outil signaler depuis-lieu" id="signaler" aria-haspopup="dialog">Signaler un problème</button>
                 <button type="button" class="outil quitter" id="versions">Versions</button>
             </div>
             <p id="etat-scene" class="lecteur" role="status"></p>
             <section id="scene" class="scene" hidden aria-labelledby="nom-lieu">
-                <div class="paysage">
-                    <img id="decor" alt="">
-                    <button type="button" id="rencontre" class="rencontre"></button>
-                    <button type="button" id="retour-carte">← Carte</button>
-                </div>
-                <div class="informations">
-                    <h2 id="nom-lieu"></h2>
-                    <button type="button" id="deplier" aria-controls="description" aria-expanded="false">Voir la description</button>
+                <img id="decor" alt="">
+                <button type="button" id="rencontre" class="rencontre"></button>
+                <div class="panneau-lieu">
+                    <button type="button" id="deplier" aria-controls="description" aria-expanded="false">
+                        <span class="etiquette" id="type-lieu"></span>
+                        <span id="nom-lieu"></span>
+                        <span class="lecteur">Description du lieu</span>
+                    </button>
                     <p id="description" hidden></p>
-                    <!-- Journal privé et signalement du lieu affiché (B3) -->
-                    <div class="commandes">
-                        <button type="button" class="papier mes-notes" id="mes-notes" aria-haspopup="dialog">Mes notes</button>
-                        <button type="button" class="papier signaler" id="signaler" aria-haspopup="dialog">Signaler un problème</button>
-                    </div>
                     <p id="message-lieu" role="status"></p>
-                    <div id="guide-scene" hidden>
-                        <img id="portrait-guide" alt="" hidden>
-                        <div>
-                            <strong id="nom-guide"></strong>
-                            <p id="replique" aria-live="polite"></p>
+                </div>
+                <div id="guide-scene" class="guide" hidden>
+                    <img id="portrait-guide" alt="" hidden>
+                    <div class="bulle">
+                        <span class="etiquette" id="nom-guide"></span>
+                        <div class="parole">
+                            <span id="replique" aria-live="polite"></span>
                             <button type="button" id="dialogue" aria-controls="replique" hidden></button>
                         </div>
                     </div>
