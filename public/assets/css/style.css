@@ -1,0 +1,512 @@
+/* La police locale est déclarée dans fenetres.css. */
+#accueil {
+  --accueil-sombre: var(--accueil-bandes-diagonales);        /* fond de la Version Blanc (Reshiram) */
+  --accueil-creme: var(--papier-page);         /* fond de la Version Noir (Zekrom) */
+  --accueil-titre-clair: var(--papier-creme);   /* titre sur fond sombre */
+  --accueil-etiquette-claire: #e9d6b8;
+  --accueil-trait-clair: #b89670;   /* soulignement sur fond sombre */
+  --accueil-titre-sombre: var(--texte-encre);  /* titre sur fond crème */
+  --accueil-etiquette-rouge: var(--pokedex-coque);
+  --accueil-trait-sombre: #bfa17e;  /* soulignement sur fond crème */
+  --accueil-bordure: #472f1f;       /* contour de la carte centrale */
+  --accueil-or-clair: #ffe6ac;
+  --accueil-or: #f7cb7b;
+  --accueil-focus: #ffcf4a;         /* anneau de focus clavier */
+
+  --accueil-police: var(--police-jeu);
+  --accueil-marge: clamp(1rem, 2.7vw, 2.5rem);
+
+  font-family: var(--accueil-police);
+  font-synthesis: none;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+#application {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+#application > [hidden] {
+  display: none;
+}
+
+#accueil,
+#accueil *,
+#accueil *::before,
+#accueil *::after {
+  box-sizing: border-box;
+}
+
+#accueil img {
+  display: block;
+  max-width: 100%;
+  image-rendering: pixelated;   /* garde les pixels nets quand on agrandit */
+}
+
+
+/* --- 3. Écran d'accueil : mobile d'abord (de 320 px à 899 px) --------------
+   Ordre visuel : carte centrale, Version Blanc, Version Noir, reprise. */
+
+#accueil {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--accueil-sombre);
+}
+
+.version-selector {
+  order: -1;
+}
+
+/* Carte centrale */
+.version-selector {
+  position: relative;
+  z-index: 3;
+  width: min(100% - 2rem, 22rem);
+  margin: .5rem auto;
+  padding: 0.9rem 1rem 1rem;
+  text-align: center;
+  color: var(--accueil-titre-sombre);
+  background: var(--accueil-titre-clair);
+  border: 2px solid var(--accueil-bordure);
+  box-shadow:
+    inset 0 0 0 1px var(--accueil-or-clair),
+    inset 0 0 0 3px var(--accueil-or);
+  /* coins « pixel » (encoche de 4 px) */
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+
+.logo-container {
+  max-width: 10rem;
+  margin: 0 auto 0.45rem;
+}
+
+.logo-container img {
+  width: 100%;
+  height: auto;
+  margin-block: -8%;
+}
+
+.version-selector p {
+  margin: 0;
+  font-size: clamp(.65rem, 3vw, .95rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Blocs de version */
+.version {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 12rem;
+  display: flex;
+}
+
+.version-blanche {
+  background: var(--accueil-sombre);
+  color: var(--accueil-titre-clair);
+}
+
+.version-noire {
+  background: var(--accueil-creme);
+  color: var(--accueil-titre-sombre);
+}
+
+/* Lien : occupe toute la zone de la version */
+.version-link {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Texte : étiquette, titre, trait */
+.version-content {
+  position: relative;
+  z-index: 2;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1.25rem 1rem 0;
+}
+
+.pokemon-name {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.version-blanche .pokemon-name {
+  color: var(--accueil-etiquette-claire);
+}
+
+.version-noire .pokemon-name {
+  color: var(--accueil-etiquette-rouge);
+}
+
+.version h1,
+.version h2 {
+  margin: 0;
+  font-family: var(--accueil-police);
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+}
+
+.separator {
+  width: 100%;
+  height: 2px;
+  margin-top: 0.6rem;
+}
+
+.version-blanche .separator {
+  background: var(--accueil-trait-clair);
+}
+
+.version-noire .separator {
+  background: var(--accueil-trait-sombre);
+}
+
+/* Sur mobile, la Version Noir est alignée à droite (comme sur la maquette) */
+.version-noire .version-content {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Pokémon : ancré en bas du bloc */
+.pokemon-image {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  width: 62%;
+  height: min(72%, calc(100% - 5rem));
+}
+
+.version-blanche .pokemon-image {
+  left: 0;
+}
+
+.version-noire .pokemon-image {
+  right: 0;
+}
+
+/* Chaque bande regroupe les poses du même Pokémon. */
+.pokemon-image {
+  container-type: size;
+  pointer-events: none;
+}
+
+.pokemon-image::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: min(100cqw, 104.61cqh);
+  aspect-ratio: 204 / 195;
+  background-size: calc(var(--poses) * 100%) 100%;
+  image-rendering: pixelated;
+  transition: transform .2s steps(3);
+}
+
+.version-blanche .pokemon-image::before {
+  --poses: 15;
+  left: 0;
+  background-image: url("../images/animations/accueil-reshiram.webp");
+}
+
+.version-noire .pokemon-image::before {
+  --poses: 14;
+  right: 0;
+  background-image: url("../images/animations/accueil-zekrom.webp");
+}
+
+/* Pour passer de la première pose à la dernière, on avance de 14 cases sur une bande de 15. */
+@media (prefers-reduced-motion: no-preference) {
+  .version-link:is(:hover, :focus-visible) .pokemon-image::before {
+    animation: poses 1.4s steps(calc(var(--poses) - 1)) 2 alternate;
+  }
+}
+
+@keyframes poses {
+  to { background-position: 100% 0; }
+}
+
+/* Reprise de progression : barre en bas sur mobile */
+.resume-button {
+  position: relative;
+  z-index: 3;
+  order: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1rem;
+  color: var(--accueil-titre-clair);
+  background: #1a1208;
+  font-family: var(--accueil-police);
+  font-size: clamp(.625rem, 3vw, .95rem);
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+
+/* --- 4. Interactions : survol et clavier ----------------------------------- */
+
+.version-link:hover .separator,
+.version-link:focus-visible .separator {
+  height: 4px;
+}
+
+.version-link:hover .pokemon-image::before,
+.version-link:focus-visible .pokemon-image::before {
+  transform: translateY(-0.5rem);
+}
+
+.resume-button:hover {
+  color: var(--accueil-or-clair);
+}
+
+/* Focus visible au clavier (Tab) : anneau net, à l'intérieur de la zone */
+.version-link:focus-visible,
+.resume-button:focus-visible {
+  outline: 4px solid var(--accueil-focus);
+  outline-offset: -8px;
+}
+
+.version-noire .version-link:focus-visible {
+  outline-color: var(--accueil-etiquette-rouge);
+}
+
+
+/* --- 5. Bureau : face-à-face à partir de 900 px ----------------------------
+   Les deux versions occupent tout l'écran. Chaque zone est découpée selon
+   la même ligne en escalier (de 59 % en haut à 41 % en bas), ce qui donne la
+   frontière pixel de la maquette. Le découpage limite aussi la zone cliquable. */
+
+@media (min-width: 900px) {
+  #accueil {
+    display: block;
+    min-height: max(100svh, 520px);
+  }
+
+  .version {
+    position: absolute;
+    inset: 0;
+    display: block;
+    min-height: 0;
+  }
+
+  .version-blanche {
+    clip-path: polygon(
+      0 0,
+      59.0% 0,
+      59.0% 6.25%,
+      57.8% 6.25%,
+      57.8% 12.5%,
+      56.6% 12.5%,
+      56.6% 18.75%,
+      55.4% 18.75%,
+      55.4% 25.0%,
+      54.2% 25.0%,
+      54.2% 31.25%,
+      53.0% 31.25%,
+      53.0% 37.5%,
+      51.8% 37.5%,
+      51.8% 43.75%,
+      50.6% 43.75%,
+      50.6% 50.0%,
+      49.4% 50.0%,
+      49.4% 56.25%,
+      48.2% 56.25%,
+      48.2% 62.5%,
+      47.0% 62.5%,
+      47.0% 68.75%,
+      45.8% 68.75%,
+      45.8% 75.0%,
+      44.6% 75.0%,
+      44.6% 81.25%,
+      43.4% 81.25%,
+      43.4% 87.5%,
+      42.2% 87.5%,
+      42.2% 93.75%,
+      41.0% 93.75%,
+      41.0% 100.0%,
+      0 100%
+    );
+  }
+
+  .version-noire {
+    clip-path: polygon(
+      59.0% 0,
+      100% 0,
+      100% 100%,
+      41.0% 100%,
+      41.0% 93.75%,
+      42.2% 93.75%,
+      42.2% 87.5%,
+      43.4% 87.5%,
+      43.4% 81.25%,
+      44.6% 81.25%,
+      44.6% 75.0%,
+      45.8% 75.0%,
+      45.8% 68.75%,
+      47.0% 68.75%,
+      47.0% 62.5%,
+      48.2% 62.5%,
+      48.2% 56.25%,
+      49.4% 56.25%,
+      49.4% 50.0%,
+      50.6% 50.0%,
+      50.6% 43.75%,
+      51.8% 43.75%,
+      51.8% 37.5%,
+      53.0% 37.5%,
+      53.0% 31.25%,
+      54.2% 31.25%,
+      54.2% 25.0%,
+      55.4% 25.0%,
+      55.4% 18.75%,
+      56.6% 18.75%,
+      56.6% 12.5%,
+      57.8% 12.5%,
+      57.8% 6.25%,
+      59.0% 6.25%
+    );
+  }
+
+  .version-link {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Textes : en haut de chaque zone */
+  .version-content {
+    position: absolute;
+    top: clamp(1.25rem, 5vh, 3rem);
+    padding: 0;
+    width: auto;
+    max-width: none;
+  }
+
+  .version-blanche .version-content {
+    left: var(--accueil-marge);
+    text-align: left;
+  }
+
+  .version-noire .version-content {
+    left: 71%;
+    right: var(--accueil-marge);
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .pokemon-name {
+    font-size: clamp(0.7rem, 1.2vw, 1rem);
+  }
+
+  .version h1,
+  .version h2 {
+    font-size: clamp(1rem, 1.945vw, 1.75rem);
+  }
+
+  .separator {
+    width: 85%;
+  }
+
+  /* Pokémon : grands, ancrés dans les coins du bas */
+  .version-blanche .pokemon-image {
+    left: 0;
+    width: 48%;
+    height: 70%;
+    bottom: 10%;
+  }
+
+  .version-noire .pokemon-image {
+    right: 0;
+    width: 52%;
+    height: 70%;
+    bottom: 10%;
+  }
+
+  /* Carte centrale : en haut, au milieu */
+  .version-selector {
+    position: absolute;
+    top: 1.67%;
+    left: 50%;
+    transform: translateX(-50%);
+    order: 0;
+    width: min(36vw, 520px);
+    margin: 0;
+    padding: clamp(0.7rem, 1.4vw, 1.1rem) 1rem clamp(0.8rem, 1.5vw, 1.2rem);
+  }
+
+  .logo-container {
+    max-width: clamp(8rem, 16vw, 13rem);
+  }
+
+  .version-selector p {
+    font-size: clamp(.75rem, 1.389vw, 1.25rem);
+  }
+
+  /* Reprise : en bas à droite, lisible sur l'illustration de Zekrom */
+  .resume-button {
+    position: absolute;
+    right: var(--accueil-marge);
+    bottom: 1%;
+    display: inline-flex;
+    padding: 0.5rem 0.9rem;
+    background: rgba(26, 18, 8, 0.72);
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
+  }
+
+  .resume-button:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+
+/* --- 6. Mouvement réduit --------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-image::before {
+    transition: none;
+  }
+
+  .version-link:hover .pokemon-image::before,
+  .version-link:focus-visible .pokemon-image::before {
+    transform: none;
+  }
+}
+
+/* Le bouton apparaît seulement si le navigateur a une visite à reprendre. */
+.resume-button[hidden] {
+  display: none;
+}
+
+.resume-button {
+  cursor: pointer;
+  border: 0;
+}
+
+.carte-compagnon[aria-pressed="true"] {
+  outline: 3px solid #24574b;
+}
