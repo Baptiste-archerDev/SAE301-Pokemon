@@ -62,12 +62,9 @@ body {
   background: var(--accueil-sombre);
 }
 
-.version-selector {
-  order: -1;
-}
-
 /* Carte centrale */
 .version-selector {
+  order: -1;
   position: relative;
   z-index: 3;
   width: min(100% - 2rem, 22rem);
