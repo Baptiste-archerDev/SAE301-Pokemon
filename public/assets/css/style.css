@@ -510,3 +510,9 @@ body {
 .carte-compagnon[aria-pressed="true"] {
   outline: 3px solid #24574b;
 }
+
+/* B4 · Cible tactile d'au moins 24 px (WCAG 2.2, 2.5.8) : relevée par axe-core */
+.selection-actions button {
+  min-height: 44px;
+  padding-inline: 16px;
+}
