@@ -148,7 +148,7 @@
                     <p id="description" hidden></p>
                     <!-- Journal privé et signalement du lieu affiché (B3) -->
                     <div class="commandes">
-                        <button type="button" class="papier mes-notes" id="mes-notes" aria-haspopup="dialog"><img src="assets/images/interface/icone-note.svg" alt="" width="24" height="24">Mes notes</button>
+                        <button type="button" class="papier mes-notes" id="mes-notes" aria-haspopup="dialog">Mes notes</button>
                         <button type="button" class="papier signaler" id="signaler" aria-haspopup="dialog">Signaler un problème</button>
                     </div>
                     <p id="message-lieu" role="status"></p>
@@ -221,8 +221,8 @@
 
             <!-- Journal privé : les notes restent liées à cette visite et ne sont jamais envoyées à l'équipe. -->
             <dialog id="journal" class="fenetre" aria-labelledby="titre-journal">
-                <button type="button" class="fermer" aria-label="Fermer le journal" data-fermer><img src="assets/images/interface/icone-fermer.svg" alt="" width="36" height="36"></button>
-                <h2 id="titre-journal"><img src="assets/images/interface/icone-note.svg" alt="" width="40" height="40">Mon journal</h2>
+                <button type="button" class="fermer" aria-label="Fermer le journal" data-fermer><span aria-hidden="true">×</span></button>
+                <h2 id="titre-journal">Mon journal</h2>
                 <p id="sous-titre-note" class="etiquette"></p>
                 <form id="formulaire-note" novalidate>
                     <label for="texte-note" class="lecteur">Écrire une observation personnelle</label>
@@ -258,7 +258,7 @@
                     <p class="etiquette statut-signalement">Statut · <span id="statut-signalement">En attente</span></p>
                     <p>L’équipe vérifiera le problème signalé.</p>
                     <div class="actions">
-                        <button type="button" class="papier retour-lieu" data-fermer><img src="assets/images/interface/icone-retour.svg" alt="" width="24" height="24">Retour au lieu</button>
+                        <button type="button" class="papier retour-lieu" data-fermer>Retour au lieu</button>
                     </div>
                 </div>
             </dialog>

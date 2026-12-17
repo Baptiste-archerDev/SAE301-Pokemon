@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="396" height="97" viewBox="0 0 396 97" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Contour du panneau" clip-path="url(#clip0_0_76)">
+<path id="Vector" d="M14 0H382V2H394V14H396V83H394V95H382V97H14V95H2V83H0V14H2V2H14V0Z" fill="#472F1F"/>
+<path id="Vector_2" d="M14 3H382V5H391V14H393V83H391V92H382V94H14V92H5V83H3V14H5V5H14V3Z" fill="#FFE6AC"/>
+<path id="Vector_3" d="M16 5H380V7H389V16H391V81H389V90H380V92H16V90H7V81H5V16H7V7H16V5Z" fill="#F2B54C"/>
+<path id="Vector_4" d="M16 6H380V8H388V16H390V81H388V89H380V91H16V89H8V81H6V16H8V8H16V6Z" fill="#FFF4D9"/>
+</g>
+<defs>
+<clipPath id="clip0_0_76">
+<rect width="396" height="97" fill="white"/>
+</clipPath>
+</defs>
+</svg>
