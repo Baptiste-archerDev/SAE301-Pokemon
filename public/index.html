@@ -146,6 +146,12 @@
                     <h2 id="nom-lieu"></h2>
                     <button type="button" id="deplier" aria-controls="description" aria-expanded="false">Voir la description</button>
                     <p id="description" hidden></p>
+                    <!-- Journal privé et signalement du lieu affiché (B3) -->
+                    <div class="commandes">
+                        <button type="button" class="papier mes-notes" id="mes-notes" aria-haspopup="dialog"><img src="assets/images/interface/icone-note.svg" alt="" width="24" height="24">Mes notes</button>
+                        <button type="button" class="papier signaler" id="signaler" aria-haspopup="dialog">Signaler un problème</button>
+                    </div>
+                    <p id="message-lieu" role="status"></p>
                     <div id="guide-scene" hidden>
                         <img id="portrait-guide" alt="" hidden>
                         <div>
@@ -213,6 +219,50 @@
                 </footer>
             </aside>
 
+            <!-- Journal privé : les notes restent liées à cette visite et ne sont jamais envoyées à l'équipe. -->
+            <dialog id="journal" class="fenetre" aria-labelledby="titre-journal">
+                <button type="button" class="fermer" aria-label="Fermer le journal" data-fermer><img src="assets/images/interface/icone-fermer.svg" alt="" width="36" height="36"></button>
+                <h2 id="titre-journal"><img src="assets/images/interface/icone-note.svg" alt="" width="40" height="40">Mon journal</h2>
+                <p id="sous-titre-note" class="etiquette"></p>
+                <form id="formulaire-note" novalidate>
+                    <label for="texte-note" class="lecteur">Écrire une observation personnelle</label>
+                    <textarea id="texte-note" name="texte" placeholder="Écrire une observation…" required aria-describedby="taille-note"></textarea>
+                    <p class="erreur" role="alert"></p>
+                    <div class="actions">
+                        <output id="taille-note" for="texte-note">0 / 300</output>
+                        <button class="papier enregistrer">Enregistrer et fermer</button>
+                    </div>
+                </form>
+                <details id="mes-observations" hidden>
+                    <summary>Mes observations</summary>
+                    <ol></ol>
+                </details>
+            </dialog>
+
+            <!-- Signalement : message envoyé à l'équipe, séparé du journal. -->
+            <dialog id="signalement" class="fenetre" aria-labelledby="titre-signalement">
+                <h2 id="titre-signalement">Signaler un problème</h2>
+                <form id="formulaire-signalement" novalidate>
+                    <p id="lieu-signale" class="etiquette"></p>
+                    <label for="probleme">Ton message</label>
+                    <textarea id="probleme" name="texte" required aria-describedby="aide-signalement taille-signalement"></textarea>
+                    <p id="aide-signalement" class="aide">Seule l’équipe pourra lire ton signalement.</p>
+                    <p class="erreur" role="alert"></p>
+                    <div class="actions">
+                        <output id="taille-signalement" for="probleme">0 / 300</output>
+                        <button type="button" class="papier annuler" data-fermer>Annuler</button>
+                        <button class="papier envoyer">Envoyer</button>
+                    </div>
+                </form>
+                <div id="confirmation" hidden>
+                    <p class="etiquette statut-signalement">Statut · <span id="statut-signalement">En attente</span></p>
+                    <p>L’équipe vérifiera le problème signalé.</p>
+                    <div class="actions">
+                        <button type="button" class="papier retour-lieu" data-fermer><img src="assets/images/interface/icone-retour.svg" alt="" width="24" height="24">Retour au lieu</button>
+                    </div>
+                </div>
+            </dialog>
+
             <dialog id="fiche" aria-labelledby="nom-pokemon">
                 <button class="papier retour-lieu" id="fermer-fiche">Revenir au lieu</button>
                 <img alt="" class="portrait sprite" width="320" height="320">
@@ -247,6 +297,9 @@
     </template>
     <template id="modele-case">
         <li><button type="button"><img class="sprite" loading="lazy" alt="" width="99" height="99"><span></span></button></li>
+    </template>
+    <template id="modele-note">
+        <li><time></time><p></p></li>
     </template>
     <template id="modele-inconnu">
         <li class="inconnu"><img src="assets/images/interface/inconnu.webp" alt="" width="44" height="40">Pas encore<br>rencontré</li>
