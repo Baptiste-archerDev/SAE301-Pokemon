@@ -1,0 +1,464 @@
+[
+  {
+    "nom": "Accueil",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 18,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "a[data-mode=\"Blanc\"] > .version-content > .pokemon-name"
+          ],
+          [
+            ".version-content > h1"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Accueil",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 18,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Consentement",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 13,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Consentement",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 12,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "#question-cookie"
+          ],
+          [
+            "#accepter-cookies"
+          ],
+          [
+            "#refuser-cookies"
+          ],
+          [
+            "#annuler-visite"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Compagnons",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 18,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Compagnons",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 18,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Carte",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 22,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            ".parchemin > h1"
+          ],
+          [
+            "h1 > small"
+          ],
+          [
+            "#destination-1 > span"
+          ],
+          [
+            "#destination-2 > span"
+          ],
+          [
+            "#destination-3 > span"
+          ],
+          [
+            "#destination-4 > span"
+          ],
+          [
+            "#destination-5 > small"
+          ],
+          [
+            "#avancement"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Carte",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 22,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            ".parchemin > h1"
+          ],
+          [
+            "h1 > small"
+          ],
+          [
+            "#destination-1 > span"
+          ],
+          [
+            "#destination-2 > span"
+          ],
+          [
+            "#destination-3 > span"
+          ],
+          [
+            "#destination-4 > span"
+          ],
+          [
+            "#destination-5 > small"
+          ],
+          [
+            "#avancement"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Lieu",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 21,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Lieu",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 21,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Fiche",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 14,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Fiche",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 14,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Fiche découverte",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 14,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Collection",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 26,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "input"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Collection",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 26,
+    "aVerifier": [
+      "aria-prohibited-attr",
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "aria-prohibited-attr",
+        "cibles": [
+          [
+            "#numero-page"
+          ]
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "input"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Filtre",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 26,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "input"
+          ],
+          [
+            ".inconnu:nth-child(2)"
+          ],
+          [
+            ".inconnu:nth-child(5)"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Filtre",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 26,
+    "aVerifier": [
+      "aria-prohibited-attr",
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "aria-prohibited-attr",
+        "cibles": [
+          [
+            "#numero-page"
+          ]
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "input"
+          ],
+          [
+            "li:nth-child(1) > button[type=\"button\"] > span"
+          ],
+          [
+            ".inconnu:nth-child(2)"
+          ],
+          [
+            ".inconnu:nth-child(3)"
+          ],
+          [
+            ".inconnu:nth-child(4)"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Description",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 21,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Description",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 21,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Journal",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 16,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "#titre-journal"
+          ],
+          [
+            "#texte-note"
+          ],
+          [
+            "#taille-note"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Journal",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 16,
+    "aVerifier": [
+      "color-contrast"
+    ],
+    "controlesManuels": [
+      {
+        "id": "color-contrast",
+        "cibles": [
+          [
+            "#titre-journal"
+          ],
+          [
+            "#texte-note"
+          ],
+          [
+            "#taille-note"
+          ]
+        ]
+      }
+    ],
+    "erreurs": []
+  },
+  {
+    "nom": "Signalement",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 15,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Signalement",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 15,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Confirmation",
+    "width": 1440,
+    "height": 960,
+    "version": "4.14.1",
+    "reglesValidees": 14,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  },
+  {
+    "nom": "Confirmation",
+    "width": 390,
+    "height": 844,
+    "version": "4.14.1",
+    "reglesValidees": 14,
+    "aVerifier": [],
+    "controlesManuels": [],
+    "erreurs": []
+  }
+]
