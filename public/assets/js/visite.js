@@ -210,7 +210,11 @@ function initialiserVisite() {
       garderAcces(visite);
       await afficherVisite(visite);
     } catch (erreur) {
-      if (erreur.statut === 401) reprendre.hidden = true;
+      if (erreur.statut === 401) {
+        // La visite a expiré depuis l'ouverture de l'accueil.
+        reprendre.hidden = true;
+        $('#ancienne-visite').hidden = true;
+      }
       throw erreur;
     }
   });
