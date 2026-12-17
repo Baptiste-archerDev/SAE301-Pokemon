@@ -179,12 +179,12 @@ class DepotVisites extends Depot
         // On échappe les jokers pour que « % » et « _ » soient cherchés comme du texte.
         $nom = $numero === null ? '%' . strtr($recherche, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%' : null;
 
-        // La collation _ai_ (accent insensitive) fait trouver « Émolga » en écrivant « emol ».
+        // MySQL et MariaDB peuvent ainsi trouver « Émolga » en écrivant « emol ».
         $lignes = $this->lignes(
             "SELECT p.id FROM decouvertes d
              JOIN pokemons p ON p.id = d.pokemon_id
              WHERE d.visite_id = ?
-               AND (p.nom COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!' OR p.numero_pokedex = ?)
+               AND (p.nom COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!' OR p.numero_pokedex = ?)
              ORDER BY d.decouverte_le, d.id",
             [$visite->id, $nom, $numero]
         );
