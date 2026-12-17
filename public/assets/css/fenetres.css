@@ -249,9 +249,9 @@ button.papier:where(:disabled) {
     width: 216px;
     height: 28px;
     padding: 0 8px 0 33px;
-    /* Loupe de la planche de composants, 19 × 17 à 8 px du bord */
+    /* Loupe pixel « icone_loupe » du kit UI, 18 × 18 à 8 px du bord */
     background:
-        url('../images/interface/loupe.webp') 8px 50% / 19px 17px no-repeat,
+        url('../images/interface/icone-loupe.svg') 8px 50% / 18px 18px no-repeat,
         var(--papier-creme);
     image-rendering: pixelated;
 }
@@ -407,8 +407,8 @@ button.papier:where(:disabled) {
 }
 
 .inconnu img {
-    width: 33px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     image-rendering: pixelated;
 }
 
@@ -738,4 +738,94 @@ button.papier:where(:disabled) {
         transition: none !important;
         animation: none !important;
     }
+}
+
+/* =========================================================
+   Recherche, filtre par type et pagination (B2 · P1)
+   Icônes pixel du kit UI : loupe, types, inconnu, retour.
+   ========================================================= */
+
+/* Icône du type choisi dans le bouton du filtre */
+.type {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-xs);
+}
+
+.type img,
+#liste-types img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+}
+
+.type span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#liste-types {
+    max-height: 338px;
+    overflow-y: auto;
+}
+
+#liste-types button {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-xs);
+}
+
+/* Flèches de pagination : l'icône « retour » pointe à gauche, retournée pour « suivante » */
+#pagination button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+
+#pagination img {
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
+}
+
+#apres img {
+    transform: scaleX(-1);
+}
+
+#pagination button:disabled {
+    background: var(--papier-replis);
+}
+
+#pagination button:disabled img {
+    opacity: 0.35;
+}
+
+#numero-page {
+    min-width: 6ch;
+    text-align: center;
+}
+
+/* Le focus est dessiné sur la barre entière (.barre:focus-within), pas sur le champ de 8 px */
+#exploration .barre input:focus-visible {
+    outline: none;
+}
+
+/* display: grid l'emporterait sur l'attribut hidden */
+#collection[hidden] {
+    display: none;
+}
+
+/* Pendant le chargement, la grille reste lisible mais estompée */
+.pokedex[aria-busy="true"] #collection {
+    opacity: 0.6;
+}
+
+#resultats .reessayer {
+    display: block;
+    height: 28px;
+    margin-top: var(--espace-xs);
+    padding: 0 var(--espace-sm);
+    font: 8px var(--police-jeu);
 }
