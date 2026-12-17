@@ -2,9 +2,32 @@
 
 declare(strict_types=1);
 
-// Gère le début de la visite et le choix du compagnon.
+// Gère le début de la visite et les demandes pendant l’exploration.
 final class ApiVisite
 {
+    // Chaque page indique la méthode autorisée et ce qu'elle veut faire avec le parcours.
+    public static function traiter(string $methode, callable $action): void
+    {
+        Http::repondre(function () use ($methode, $action): array {
+            Http::methode([$methode]);
+            $modification = $methode === 'POST';
+            $donnees = $modification ? Http::donnees() : $_GET;
+            $depot = new DepotVisites(ConnexionBDD::instance()->connexion());
+
+            return $depot->transaction(function () use ($depot, $modification, $donnees, $action): array {
+                // En cas de double clic, la deuxième modification attend la fin de la première.
+                $visite = Navigateur::visiteActive($depot, $modification);
+                if ($visite->compagnon === null) {
+                    throw new ErreurSite('Choisis un compagnon avant de commencer l’exploration.', 403);
+                }
+
+                // Le numéro et le jeton viennent de l'onglet, même si un cookie existe.
+                $parcours = new Parcours($depot, $visite);
+                return $action($parcours, $donnees, $depot);
+            });
+        });
+    }
+
     public static function demarrer(): void
     {
         Http::repondre(function () {
