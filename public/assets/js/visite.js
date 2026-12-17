@@ -1,8 +1,34 @@
 import { afficherLieu, afficherGuide } from './scene.js';
 import { ouvrirFiche } from './pokedex.js';
 
+let minuterieGrotte;
+function effacerAlerteGrotte() {
+    clearTimeout(minuterieGrotte);
+    $('#info-grotte').textContent = '';
+    $('#suite-carte').hidden = true;
+}
+
+function expliquerGrotte(nombre, conseil) {
+    effacerAlerteGrotte();
+    $('#info-grotte').textContent = 'Grotte verrouillée · ' + nombre + '/8 découvertes';
+    $('#conseil-carte').textContent = 'Ajoute les huit Pokémon ordinaires au Pokédex. ' + nombre + '/8 découverts.';
+    $('#suite-carte').hidden = false;
+    $('#suite-carte').onclick = () => {
+        effacerAlerteGrotte();
+        $('#conseil-carte').textContent = conseil;
+    };
+    minuterieGrotte = setTimeout(() => { $('#info-grotte').textContent = ''; }, 3500);
+}
+
+// Un lieu ordinaire a deux rencontres distinctes, une de jour et une de nuit.
+// La grotte ne contient que le légendaire de la version choisie.
+function lieuDecouvert(lieu) {
+    return lieu.trouves >= (lieu.grotte ? 1 : 2);
+}
+
 // Le même lieu produit une épingle et une ligne de la liste.
 function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
+    effacerAlerteGrotte();
     const plan = document.querySelector('#plan');
     const destinations = document.querySelector('#destinations');
     const modeleRepere = document.querySelector('#modele-repere');
@@ -23,11 +49,11 @@ function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
         repere.style.left = lieu.x + '%';
         repere.style.top = 'clamp(var(--marge-repere), ' + lieu.y + '%, 100% - var(--marge-repere))';
 
-        const etat = lieu.verrouille ? 'Verrouillé · ' + visite.ordinaires + '/8' : (lieu.trouves > 0 ? 'Vu' : '');
+        const etat = lieu.verrouille ? 'Verrouillé · ' + visite.ordinaires + '/8' : (lieuDecouvert(lieu) ? 'Vu' : (lieu.trouves === 1 ? '1/2' : ''));
         ligne.querySelector('span').textContent = lieu.verrouille ? '???' : lieu.nom;
         const statut = ligne.querySelector('small');
         statut.textContent = etat;
-        statut.classList.toggle('vu', !lieu.verrouille && lieu.trouves > 0);
+        statut.classList.toggle('vu', !lieu.verrouille && lieuDecouvert(lieu));
 
         // Un bouton natif réagit aussi à Entrée et Espace, sans écouteur clavier supplémentaire.
         for (const bouton of [repere, ligne]) {
@@ -36,7 +62,12 @@ function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
             bouton.setAttribute('aria-label', libelle);
             bouton.title = libelle;
             bouton.classList.toggle('verrouille', lieu.verrouille);
-            bouton.addEventListener('click', () => choisirLieu(lieu));
+            bouton.addEventListener('click', () => {
+                if (lieu.verrouille) return expliquerGrotte(visite.ordinaires, conseil);
+                effacerAlerteGrotte();
+                $('#conseil-carte').textContent = conseil;
+                choisirLieu(lieu);
+            });
         }
         plan.append(repere);
         destinations.append(ligne);
@@ -47,10 +78,11 @@ function afficherCarte({ lieux, visite, conseil }, choisirLieu) {
         if (boutonActif.id === ligne.id) ligne.focus({ preventScroll: true });
     }
     const ordinaires = lieux.filter(lieu => !lieu.grotte);
-    const vus = ordinaires.filter(lieu => lieu.trouves > 0).length;
-    $('#avancement').textContent = vus + '/' + ordinaires.length + ' lieux découverts';
+    const vus = ordinaires.filter(lieuDecouvert).length;
+    $('#avancement').textContent = vus + '/' + ordinaires.length + (vus === 1 ? ' lieu découvert' : ' lieux découverts');
     $('#nom-guide-carte').textContent = visite.compagnon.nom;
-    $('#portrait-carte').src = visite.compagnon.image;
+    $('#portrait-carte').hidden = false;
+    animerDansLieu($('#portrait-carte'), visite.compagnon.image);
     $('#conseil-carte').textContent = conseil;
 }
 
@@ -455,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-import { activerAnimations } from './animations.js';
+import { activerAnimations, animerDansLieu } from './animations.js';
 
 
   activerAnimations();

@@ -119,6 +119,7 @@
 
             <p id="bilan-visite" class="lecteur" role="status" tabindex="-1"></p>
             <div id="carte" class="carte">
+              <p id="info-grotte" role="status"></p>
               <div
                 id="plan"
                 class="plan"
@@ -142,6 +143,7 @@
                 <div class="bulle">
                   <span class="etiquette" id="nom-guide-carte"></span>
                   <p class="parole" id="conseil-carte"></p>
+                  <button type="button" id="suite-carte" aria-label="Revenir au conseil du compagnon" hidden></button>
                 </div>
               </div>
             </div>
@@ -245,13 +247,13 @@
     <template id="modele-fiche">
         <article class="papier">
             <img alt="" class="miniature sprite" width="182" height="182">
-            <div class="identite">
+            <div class="identite-fiche">
                 <p class="etiquette"></p>
                 <h2 id="nom-pokemon"></h2>
                 <p class="texte-fiche"></p>
             </div>
             <div class="ajout">
-                <button class="ajouter"><img class="icone" src="assets/images/interface/pokedex.webp" alt="" width="19" height="22"><span data-majuscules>Ajouter au Pokédex</span></button>
+                <button class="ajouter"><img class="icone" src="assets/images/interface/pokedex.webp" alt="" width="19" height="22"><span>Ajouter au Pokédex</span></button>
                 <p class="erreur" role="alert"></p>
             </div>
         </article>

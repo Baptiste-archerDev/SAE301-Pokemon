@@ -62,7 +62,7 @@ function iconeType(type) {
 export function ouvrirFiche(pokemon, scene = null, actualiser = null) {
     const article = modele('fiche');
     const ajouter = $('.ajouter', article);
-    for (const element of $$('[data-majuscules]', article)) ecrireEnMajuscules(element);
+    ficheDialog.classList.toggle('depuis-scene', Boolean(scene));
     fermerFiche.textContent = scene ? 'Revenir au lieu' : 'Au Pokédex';
     if (scene) declencheur = $('#rencontre');
     $('.miniature', article).src = pokemon.image;
@@ -72,7 +72,7 @@ export function ouvrirFiche(pokemon, scene = null, actualiser = null) {
     $('.texte-fiche', article).textContent = pokemon.description;
     function marquerDecouvert() {
         $('.icone', ajouter).src = 'assets/images/interface/icone-valide.svg';
-        ecrireEnMajuscules($('[data-majuscules]', ajouter), 'Déjà découvert');
+        $('span', ajouter).textContent = 'Déjà découvert';
         ajouter.classList.add('valide');
         ajouter.disabled = true;
     }

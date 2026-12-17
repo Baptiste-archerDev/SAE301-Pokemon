@@ -14,7 +14,7 @@ export function animerDansLieu(image, source) {
     if (image.getAttribute('src') === fichier) return;
     image.onerror = () => {
         if (image.getAttribute('src') !== source) image.src = source;
-        else if (image.id === 'portrait-guide') image.hidden = true;
+        else if (image.id !== '' && image.id.startsWith('portrait-')) image.hidden = true;
     };
     image.src = fichier;
 }
@@ -62,7 +62,7 @@ export function activerAnimations() {
     // Si le réglage change, on remet tout de suite les images fixes.
     reduire.addEventListener('change', () => {
         for (const image of enCours.keys()) arreter(image);
-        for (const image of document.querySelectorAll('#scene img[data-original]')) {
+        for (const image of document.querySelectorAll('#scene img[data-original], #portrait-carte[data-original]')) {
             animerDansLieu(image, image.dataset.original);
         }
     });
