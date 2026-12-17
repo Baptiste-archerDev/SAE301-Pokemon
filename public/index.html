@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="assets/css/fondations.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/exploration.css">
+    <script defer src="assets/js/commun.js"></script>
+    <script defer src="assets/js/api.js"></script>
     <script defer src="assets/js/visite.js"></script>
 
     <link rel="stylesheet" href="assets/css/scene.css">
@@ -89,19 +91,46 @@
 
             <!-- REPRISE DE PROGRESSION -->
 
-            <a href="#selection" class="resume-button">
-
+            <button type="button" class="resume-button" hidden>
                 Reprendre la progression
-
-                <span aria-hidden="true"></span>
-
-            </a>
+            </button>
 
         </section>
 
-        <section id="selection" hidden>
+        <dialog id="consentement" aria-labelledby="question-cookie">
+            <p id="question-cookie">Garder cette visite pendant 90 jours avec un cookie sur cet appareil ?</p>
+            <p id="ancienne-visite" hidden>En commençant une autre visite, tu ne pourras plus reprendre la précédente sur cet appareil.</p>
+            <button type="button" id="accepter-cookies">Accepter</button>
+            <button type="button" id="refuser-cookies">Refuser</button>
+            <button type="button" id="annuler-visite">Annuler</button>
+        </dialog>
 
-            <!-- Le choix du compagnon sera ajouté ici. -->
+        <dialog id="erreur-visite" aria-labelledby="message-visite">
+            <p id="message-visite"></p>
+            <form method="dialog"><button>Fermer</button></form>
+        </dialog>
+
+        <section id="selection" hidden aria-label="Choix du compagnon">
+
+            <div class="selection-contenu">
+                <h2>Choisis ton compagnon</h2>
+                <p id="version-choisie"></p>
+
+                <div id="liste-compagnons" class="liste-compagnons">
+                    <template id="modele-compagnon">
+                        <button type="button" class="carte-compagnon" aria-pressed="false">
+                            <img width="96" height="96" alt="">
+                            <span class="nom-compagnon"></span>
+                            <span class="type-compagnon"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="selection-actions">
+                    <button type="button" id="retour-accueil">Retour</button>
+                    <button type="button" id="confirmer-compagnon" disabled>Commencer l'aventure</button>
+                </div>
+            </div>
 
         </section>
 
@@ -128,6 +157,7 @@
                 </div>
             </section>
 
+            <p id="bilan-visite" role="status" tabindex="-1"></p>
             <div id="carte" class="carte">
               <div
                 id="plan"
