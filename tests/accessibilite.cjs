@@ -6,6 +6,10 @@ const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const verifier = require('node:assert/strict');
 
+// Ordinateur, mobile en portrait et mobile en paysage (T4k, T4o).
+const ORDINATEUR = [1440, 960];
+const FORMATS = [ORDINATEUR, [390, 844], [844, 390]];
+
 module.exports = async function accessibilite(navigateur, origine, compte, sortie) {
     // Axe doit pouvoir injecter sa sonde. Cette option ne modifie pas les en-têtes du site.
     const contexte = await navigateur.newContext({ bypassCSP: true, reducedMotion: 'reduce', locale: 'fr-FR' });
@@ -14,7 +18,7 @@ module.exports = async function accessibilite(navigateur, origine, compte, sorti
     const bilan = [];
     const clic = selecteur => page.locator(selecteur).first().click();
 
-    async function examiner(nom, selecteur, formats = [[1440, 960], [390, 844]]) {
+    async function examiner(nom, selecteur, formats = FORMATS) {
         await page.waitForSelector(selecteur + ':visible');
         for (const [width, height] of formats) {
             await page.setViewportSize({ width, height });
@@ -34,27 +38,36 @@ module.exports = async function accessibilite(navigateur, origine, compte, sorti
                 })),
             });
         }
-        await page.setViewportSize({ width: 1440, height: 960 });
+        await page.setViewportSize({ width: ORDINATEUR[0], height: ORDINATEUR[1] });
     }
 
     try {
+        // ---------- Visite ----------
         await page.goto(origine + '/');
         await examiner('Accueil', '#accueil');
         await clic('a[data-mode="Noir"]');
         await examiner('Consentement', '#consentement');
         await clic('#accepter-cookies');
-        await examiner('Compagnons', '#selection');
-        await clic('.carte-compagnon');
+        await examiner('Compagnons (carrousel)', '#selection');
+        await clic('#liste-compagnons .suivant');
         await clic('#confirmer-compagnon');
         await examiner('Carte', '#repere-1');
+        // La grotte reste verrouillée tant que les huit Pokémon ordinaires manquent.
+        await clic('#destinations .verrouille');
+        await examiner('Grotte verrouillée', '#suite-carte');
+        await clic('#suite-carte');
         await clic('#repere-1');
         await examiner('Lieu', '#rencontre');
         await clic('#rencontre');
         await examiner('Fiche', '#fiche');
         await clic('.ajouter');
         await page.waitForSelector('.ajouter.valide');
-        await examiner('Fiche découverte', '#fiche', [[1440, 960]]);
+        await examiner('Fiche découverte', '#fiche', [ORDINATEUR]);
         await clic('#fermer-fiche');
+        // L'étoile n'existe que pour un compagnon shiny (1 chance sur 500).
+        if (await page.locator('#guide-scene .etoile').isVisible()) {
+            await examiner('Étoile du compagnon shiny', '#guide-scene .etoile', [ORDINATEUR]);
+        }
         await clic('#ouvrir-pokedex');
         await examiner('Collection', '#collection li > button');
         await clic('#filtrer');
@@ -73,16 +86,48 @@ module.exports = async function accessibilite(navigateur, origine, compte, sorti
         await page.fill('#probleme', 'Signalement de recette accessibilité');
         await clic('#signalement .envoyer');
         await examiner('Confirmation', '#confirmation');
+        await page.keyboard.press('Escape');
 
-        // Le back-office n'est examiné que si sa page de connexion et un compte de test existent.
+        // Panne simulée : le message d'erreur et le bouton Réessayer (T4j).
+        await page.route('**/api/moment.php', route => route.fulfill({
+            status: 503, contentType: 'application/json', body: '{"erreur":"Service indisponible."}',
+        }));
+        await clic('.moment [data-moment="Jour"]');
+        await examiner('Alerte et Réessayer', '#erreur-visite');
+        await page.unroute('**/api/moment.php');
+        await clic('#fermer-alerte');
+
+        // Reprise après actualisation, grâce au cookie accepté.
+        await page.reload();
+        await examiner('Reprise de la progression', '#reprendre');
+        await clic('#reprendre');
+        await examiner('Carte après reprise', '#repere-1', [ORDINATEUR]);
+
+        // ---------- Back-office ----------
+        // Il n'est examiné que si sa page de connexion et un compte de test existent.
         const connexion = await page.request.get(origine + '/admin/connexion.php');
         if (connexion.ok() && compte.email && compte.mot_de_passe) {
             await page.goto(origine + '/admin/connexion.php');
             await examiner('Connexion', '[name=email]');
+            await page.fill('[name=mot_de_passe]', 'mauvais mot de passe');
             await page.fill('[name=email]', compte.email);
+            await clic('button[type=submit]');
+            await examiner('Connexion refusée', '.connexion .erreur', [ORDINATEUR]);
             await page.fill('[name=mot_de_passe]', compte.mot_de_passe);
-            await page.locator('button[type=submit], form button').first().click();
-            await examiner('Catalogue', '#gestion');
+            await clic('button[type=submit]');
+            await page.waitForURL('**/admin/');
+            for (const [ancre, nom] of [
+                ['lieux', 'Lieux'], ['rencontres', 'Rencontres et anecdotes'], ['fiches', 'Fiches Pokémon'],
+                ['statistiques', 'Statistiques'], ['signalements', 'Signalements'],
+            ]) {
+                await clic(`nav a[href="#${ancre}"]`);
+                await examiner('Admin · ' + nom, '#' + ancre, [ORDINATEUR, [390, 844]]);
+            }
+            await clic('nav a[href="#fiches"]');
+            await clic('#nouvelle-fiche');
+            await examiner('Admin · Nouvelle fiche', '#fiche', [ORDINATEUR, [390, 844]]);
+            await clic('#fiche [data-image]');
+            await examiner('Admin · Médiathèque', '#mediatheque', [ORDINATEUR, [390, 844]]);
         } else {
             console.log('Back-office non examiné : page de connexion ou compte de test absent.');
         }

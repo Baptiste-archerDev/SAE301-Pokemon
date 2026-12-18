@@ -189,8 +189,14 @@ function afficherCases() {
     }
 
     pagination.hidden = pages <= 1;
-    $('#numero-page').textContent = page + ' / ' + pages;
-    $('#numero-page').setAttribute('aria-label', 'Page ' + page + ' sur ' + pages);
+    // Un aria-label est ignoré sur un simple span : on donne un texte réservé aux lecteurs d'écran.
+    const lecteur = document.createElement('span');
+    lecteur.className = 'lecteur';
+    lecteur.textContent = 'Page ' + page + ' sur ' + pages;
+    const visible = document.createElement('span');
+    visible.setAttribute('aria-hidden', 'true');
+    visible.textContent = page + ' / ' + pages;
+    $('#numero-page').replaceChildren(lecteur, visible);
     // Le bouton désactivé perd le focus : on le donne à l'autre flèche.
     const retenir = document.activeElement;
     avant.disabled = page === 1;
