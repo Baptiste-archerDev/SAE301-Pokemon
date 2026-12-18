@@ -88,8 +88,9 @@ function afficherCarte(carte, choisirLieu) {
         for (const bouton of [repere, ligne]) {
             const libelle = lieu.verrouille ? 'Lieu inconnu · ' + etat : lieu.nom + (etat ? ' · ' + etat : '');
             bouton.type = 'button';
-            bouton.setAttribute('aria-label', libelle);
             bouton.title = libelle;
+            // La ligne de la liste se nomme par son texte visible (WCAG 2.5.3). Le repère n'a pas de texte.
+            if (bouton === repere || lieu.verrouille) bouton.setAttribute('aria-label', libelle);
             bouton.classList.toggle('verrouille', lieu.verrouille);
             bouton.addEventListener('click', () => {
                 if (lieu.verrouille) return expliquerGrotte(visite.ordinaires, conseil);
