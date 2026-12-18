@@ -1,16 +1,1 @@
-.connexion main {
-    width: min(26rem, calc(100% - 32px));
-    margin: 8vh auto;
-    padding: 24px;
-    background: var(--papier);
-    border: 1px solid var(--bord);
-    border-radius: 12px;
-}
-.connexion h1 { margin: 8px 0 24px; font-size: 1.5rem; }
-.connexion form, .connexion label { display: grid; gap: 8px; }
-.connexion form { gap: 16px; }
-.connexion input { width: 100%; min-width: 0; }
-.connexion a, .connexion h1 { color: var(--foret); }
-.connexion .principal { background: var(--foret); color: var(--papier); min-height: 44px; }
-.connexion :focus-visible { outline: 3px solid var(--foret); outline-offset: 3px; }
-.connexion .erreur { color: #962525; }
+.connexion main{background:var(--papier);border:1px solid var(--bord);border-radius:12px;width:min(26rem,100% - 32px);margin:8vh auto;padding:24px}.connexion h1{margin:8px 0 24px;font-size:1.5rem}.connexion form,.connexion label{gap:8px;display:grid}.connexion form{gap:16px}.connexion input{width:100%;min-width:0}.connexion a,.connexion h1{color:var(--foret)}.connexion .principal{background:var(--foret);color:var(--papier);min-height:44px}.connexion :focus-visible{outline:3px solid var(--foret);outline-offset:3px}.connexion .erreur{color:#962525}
