@@ -1,5 +1,5 @@
 import { afficherLieu, afficherGuide } from './scene.js';
-import { ouvrirFiche } from './pokedex.js';
+import { ouvrirFiche, reinitialiserPokedex } from './pokedex.js';
 
 let minuterieGrotte;
 function effacerAlerteGrotte() {
@@ -379,6 +379,7 @@ function initialiserVisite() {
   function quitterVisite() {
     return executer(async () => {
       if (!exploration.hidden && !window.confirm('Retourner au choix des versions ? Sans cookie, ta progression sera perdue.')) return;
+      reinitialiserPokedex();
       exploration.hidden = true;
       brouillons.clear();
       garderAcces({});

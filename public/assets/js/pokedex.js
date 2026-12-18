@@ -346,15 +346,25 @@ function appliquerInert() {
     for (const bloc of arrierePlan()) bloc.inert = bloquer;
 }
 
-function ouvrirPokedex() {
-    if (!panneau.hidden) return;
-    // Chaque ouverture repart d'une recherche vide sur tous les types.
+// Vider uniquement l'affichage local. La progression reste sur le serveur.
+export function reinitialiserPokedex() {
+    replierPokedex(false);
+    demande++; // Ignorer toute réponse de la visite précédente.
+    declencheur = null;
+    page = 1;
     selection = '';
     recherche.reset();
     libelleFiltre();
     resultat = null;
     collection.replaceChildren();
+    $('#compteur').replaceChildren();
     pagination.hidden = true;
+    resultats.textContent = '';
+}
+
+function ouvrirPokedex() {
+    if (!panneau.hidden) return;
+    reinitialiserPokedex();
     resultats.hidden = false;
     resultats.classList.remove('lecteur');
     resultats.textContent = 'Chargement…';
