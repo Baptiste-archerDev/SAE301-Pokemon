@@ -167,3 +167,40 @@
     .versions { height: 40px; width: 128px; bottom: 3%; }
     .choisir { min-height: 40px; font-size: 11px; }
 }
+
+/* En paysage court, le logo partage l'en-tête et les actions restent sous le socle. */
+@media (orientation: landscape) and (max-height: 480px) {
+    .selection {
+        min-height: 280px;
+        grid-template-rows: 22% 1fr 52px;
+        grid-template-columns: 32% 1fr;
+        align-items: center;
+    }
+    .selection .logo { grid-area: 1 / 1; width: 26vw; height: 14dvh; margin: auto; }
+    .selection header { grid-area: 1 / 2; padding-right: 3vw; }
+    .selection h1, .vedette .identite { font-size: min(2.7vw, 4.3dvh); }
+    .selection header p { margin: 4px 0 0; font-size: min(1.7vw, 2.8dvh); line-height: 1.3; }
+    .carrousel {
+        grid-area: 2 / 1 / 3 / -1;
+        height: 100%;
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: 23% 10% 34% 10% 23%;
+    }
+    .apercu { padding-top: 0; grid-template-rows: 52% auto auto; }
+    .apercu .sprite { height: 100%; width: 100%; }
+    .apercu .identite { font-size: min(2vw, 11px); margin-top: 2dvh; }
+    .vedette { grid-template-rows: 64% 17% auto auto; }
+    .vedette small { margin-top: 0; font-size: 10px; }
+    .chevron { margin-top: 12dvh; }
+    .selection .versions, .selection .choisir {
+        grid-row: 3;
+        position: static;
+        transform: none;
+        margin: auto;
+        width: 92%;
+        height: 44px;
+        font-size: min(2vw, 12px);
+    }
+    .selection .versions { grid-column: 1; }
+    .selection .choisir { grid-column: 2; max-width: 360px; }
+}
