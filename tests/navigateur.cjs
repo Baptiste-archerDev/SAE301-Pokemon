@@ -13,7 +13,7 @@ const compte = { email: process.env.SAFARI_ADMIN_EMAIL, mot_de_passe: process.en
     try {
         if (options.includes('--clavier')) {
             const contexte = await navigateur.newContext({ viewport: { width: 1440, height: 960 }, locale: 'fr-FR' });
-            await require('./clavier.cjs')(await contexte.newPage(), origine);
+            await require('./clavier.cjs')(await contexte.newPage(), origine, compte);
             await contexte.close();
         }
         if (options.includes('--accessibilite')) {
