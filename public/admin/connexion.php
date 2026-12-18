@@ -1,32 +1,5 @@
 <?php
-declare(strict_types=1);
-
-require dirname(__DIR__, 2) . '/src/demarrage.php';
-SessionAdmin::ouvrir();
-$erreur = '';
-$email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
-try {
-    if (Http::methode(['GET', 'POST']) === 'POST') {
-        // On vérifie le formulaire avant de lire le compte.
-        SessionAdmin::verifierJeton($_POST['csrf'] ?? null);
-        $motDePasse = is_string($_POST['mot_de_passe'] ?? null) ? $_POST['mot_de_passe'] : '';
-        SessionAdmin::connecter($email, $motDePasse);
-        header('Location: /admin/', true, 303);
-        exit;
-    }
-    if (isset($_SESSION['administrateur'])) {
-        SessionAdmin::exigerCompte();
-        header('Location: /admin/');
-        exit;
-    }
-} catch (ErreurSite $e) {
-    http_response_code($e->getCode());
-    $erreur = $e->getMessage();
-} catch (Throwable $e) {
-    http_response_code(500);
-    $erreur = 'Connexion au serveur impossible. Réessaie dans un instant.';
-}
-?>
+declare(strict_types=1); require dirname(__DIR__, 2) . '/src/demarrage.php'; SessionAdmin::ouvrir(); $erreur = ''; $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : ''; try { if (Http::methode(['GET', 'POST']) === 'POST') { SessionAdmin::verifierJeton($_POST['csrf'] ?? null); $motDePasse = is_string($_POST['mot_de_passe'] ?? null) ? $_POST['mot_de_passe'] : ''; SessionAdmin::connecter($email, $motDePasse); header('Location: /admin/', true, 303); exit; } if (isset($_SESSION['administrateur'])) { SessionAdmin::exigerCompte(); header('Location: /admin/'); exit; } } catch (ErreurSite $e) { http_response_code($e->getCode()); $erreur = $e->getMessage(); } catch (Throwable $e) { http_response_code(500); $erreur = 'Connexion au serveur impossible. Réessaie dans un instant.'; } ?>
 <!doctype html>
 <html lang="fr">
 <head>

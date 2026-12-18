@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="216" height="28" viewBox="0 0 216 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour" clip-path="url(#clip0_0_162)">
-<path id="Vector" d="M4 0H212V2H214V4H216V24H214V26H212V28H4V26H2V24H0V4H2V2H4V0Z" fill="#F2B54C"/>
-<path id="Vector_2" d="M5 2H211V4H212V5H214V23H212V24H211V26H5V24H4V23H2V5H4V4H5V2Z" fill="#E9D6B8"/>
-<path id="Vector_3" d="M4 2H212V4H214V24H212V26H4V24H2V4H4V2Z" fill="#E9D6B8"/>
-<path id="Vector_4" d="M5 3H211V5H213V23H211V25H5V23H3V5H5V3Z" fill="#FFF4D9"/>
-</g>
-<defs>
-<clipPath id="clip0_0_162">
-<rect width="216" height="28" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="28" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 216 28"><g id="Contour" clip-path="url(#clip0_0_162)"><path id="Vector" fill="#F2B54C" d="M4 0H212V2H214V4H216V24H214V26H212V28H4V26H2V24H0V4H2V2H4V0Z"/><path id="Vector_2" fill="#E9D6B8" d="M5 2H211V4H212V5H214V23H212V24H211V26H5V24H4V23H2V5H4V4H5V2Z"/><path id="Vector_3" fill="#E9D6B8" d="M4 2H212V4H214V24H212V26H4V24H2V4H4V2Z"/><path id="Vector_4" fill="#FFF4D9" d="M5 3H211V5H213V23H211V25H5V23H3V5H5V3Z"/></g><defs><clipPath id="clip0_0_162"><rect width="216" height="28" fill="white"/></clipPath></defs></svg>

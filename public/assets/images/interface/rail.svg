@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="196" height="58" viewBox="0 0 196 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour du rail" clip-path="url(#clip0_0_102)">
-<path id="Vector" d="M7 0H189V2H194V7H196V51H194V56H189V58H7V56H2V51H0V7H2V2H7V0Z" fill="#B8781D"/>
-<path id="Vector_2" d="M7 2H189V4H192V7H194V51H192V54H189V56H7V54H4V51H2V7H4V4H7V2Z" fill="#19273E"/>
-<path id="Vector_3" d="M6 2H190V4H192V6H194V52H192V54H190V56H6V54H4V52H2V6H4V4H6V2Z" fill="#19273E"/>
-<path id="Vector_4" d="M6 3H190V5H191V6H193V52H191V53H190V55H6V53H5V52H3V6H5V5H6V3Z" fill="#19273E"/>
-</g>
-<defs>
-<clipPath id="clip0_0_102">
-<rect width="196" height="58" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="58" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 196 58"><g id="Contour du rail" clip-path="url(#clip0_0_102)"><path id="Vector" fill="#B8781D" d="M7 0H189V2H194V7H196V51H194V56H189V58H7V56H2V51H0V7H2V2H7V0Z"/><path id="Vector_2" fill="#19273E" d="M7 2H189V4H192V7H194V51H192V54H189V56H7V54H4V51H2V7H4V4H7V2Z"/><path id="Vector_3" fill="#19273E" d="M6 2H190V4H192V6H194V52H192V54H190V56H6V54H4V52H2V6H4V4H6V2Z"/><path id="Vector_4" fill="#19273E" d="M6 3H190V5H191V6H193V52H191V53H190V55H6V53H5V52H3V6H5V5H6V3Z"/></g><defs><clipPath id="clip0_0_102"><rect width="196" height="58" fill="white"/></clipPath></defs></svg>

@@ -1,11 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="51" height="22" viewBox="0 0 51 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour pixel &#194;&#183; Statut vu" clip-path="url(#clip0_0_459)">
-<path id="Vector" d="M3 0H48V2H50V4H51V18H50V20H48V22H3V20H1V18H0V4H1V2H3V0Z" fill="#347965"/>
-<path id="Vector_2" d="M4 1H47V3H49V5H50V17H49V19H47V21H4V19H2V17H1V5H2V3H4V1Z" fill="#DCEEE7"/>
-</g>
-<defs>
-<clipPath id="clip0_0_459">
-<rect width="51" height="22" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="51" height="22" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 51 22"><g id="Contour pixel Â· Statut vu" clip-path="url(#clip0_0_459)"><path id="Vector" fill="#347965" d="M3 0H48V2H50V4H51V18H50V20H48V22H3V20H1V18H0V4H1V2H3V0Z"/><path id="Vector_2" fill="#DCEEE7" d="M4 1H47V3H49V5H50V17H49V19H47V21H4V19H2V17H1V5H2V3H4V1Z"/></g><defs><clipPath id="clip0_0_459"><rect width="51" height="22" fill="white"/></clipPath></defs></svg>

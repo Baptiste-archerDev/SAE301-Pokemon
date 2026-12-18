@@ -1,21 +1,5 @@
 <?php
-declare(strict_types=1);
-
-require dirname(__DIR__, 2) . '/src/demarrage.php';
-SessionAdmin::ouvrir();
-try {
-    SessionAdmin::exigerCompte();
-} catch (ErreurSite $e) {
-    header('Location: /admin/connexion.php');
-    exit;
-} catch (Throwable $e) {
-    http_response_code(500);
-    header('Content-Type: text/plain; charset=utf-8');
-    exit('Administration temporairement indisponible.');
-}
-$jeton = $_SESSION['csrf'];
-session_write_close();
-?>
+declare(strict_types=1); require dirname(__DIR__, 2) . '/src/demarrage.php'; SessionAdmin::ouvrir(); try { SessionAdmin::exigerCompte(); } catch (ErreurSite $e) { header('Location: /admin/connexion.php'); exit; } catch (Throwable $e) { http_response_code(500); header('Content-Type: text/plain; charset=utf-8'); exit('Administration temporairement indisponible.'); } $jeton = $_SESSION['csrf']; session_write_close(); ?>
 <!doctype html>
 <html lang="fr">
 <head>

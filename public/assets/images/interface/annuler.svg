@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="144" height="46" viewBox="0 0 144 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Fond &#194;&#183; Annuler" clip-path="url(#clip0_0_9)">
-<path id="Vector" d="M7 0H137V2H142V7H144V39H142V44H137V46H7V44H2V39H0V7H2V2H7V0Z" fill="#4A3326"/>
-<path id="Vector_2" d="M7 2H137V4H140V7H142V39H140V42H137V44H7V42H4V39H2V7H4V4H7V2Z" fill="#EDCF98"/>
-<path id="Vector_3" d="M8 4H136V6H138V8H140V38H138V40H136V42H8V40H6V38H4V8H6V6H8V4Z" fill="#D1A96C"/>
-<path id="Vector_4" d="M8 5H136V7H137V8H139V38H137V39H136V41H8V39H7V38H5V8H7V7H8V5Z" fill="#FFF3D4"/>
-</g>
-<defs>
-<clipPath id="clip0_0_9">
-<rect width="144" height="46" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="46" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 144 46"><g id="Fond Â· Annuler" clip-path="url(#clip0_0_9)"><path id="Vector" fill="#4A3326" d="M7 0H137V2H142V7H144V39H142V44H137V46H7V44H2V39H0V7H2V2H7V0Z"/><path id="Vector_2" fill="#EDCF98" d="M7 2H137V4H140V7H142V39H140V42H137V44H7V42H4V39H2V7H4V4H7V2Z"/><path id="Vector_3" fill="#D1A96C" d="M8 4H136V6H138V8H140V38H138V40H136V42H8V40H6V38H4V8H6V6H8V4Z"/><path id="Vector_4" fill="#FFF3D4" d="M8 5H136V7H137V8H139V38H137V39H136V41H8V39H7V38H5V8H7V7H8V5Z"/></g><defs><clipPath id="clip0_0_9"><rect width="144" height="46" fill="white"/></clipPath></defs></svg>

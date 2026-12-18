@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="13" height="9" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Indicateur de s&#195;&#169;lection">
-<path id="Vector" d="M2 2L6.5 6.5L11 2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#347965"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="13" height="9" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 13 9"><g id="Indicateur de sÃ©lection"><path id="Vector" stroke="#347965" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M2 2L6.5 6.5L11 2"/></g></svg>

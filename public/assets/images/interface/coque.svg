@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="572" height="610" viewBox="0 0 572 610" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour du Pok&#195;&#169;dex" clip-path="url(#clip0_0_185)">
-<path id="Vector" d="M9 0H563V2H570V9H572V601H570V608H563V610H9V608H2V601H0V9H2V2H9V0Z" fill="#472F1F"/>
-<path id="Vector_2" d="M9 2H563V4H568V9H570V601H568V606H563V608H9V606H4V601H2V9H4V4H9V2Z" fill="#962924"/>
-<path id="Vector_3" d="M10 4H562V6H566V10H568V600H566V604H562V606H10V604H6V600H4V10H6V6H10V4Z" fill="#C53731"/>
-<path id="Vector_4" d="M10 5H562V7H565V10H567V600H565V603H562V605H10V603H7V600H5V10H7V7H10V5Z" fill="#962924"/>
-</g>
-<defs>
-<clipPath id="clip0_0_185">
-<rect width="572" height="610" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="572" height="610" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 572 610"><g id="Contour du PokÃ©dex" clip-path="url(#clip0_0_185)"><path id="Vector" fill="#472F1F" d="M9 0H563V2H570V9H572V601H570V608H563V610H9V608H2V601H0V9H2V2H9V0Z"/><path id="Vector_2" fill="#962924" d="M9 2H563V4H568V9H570V601H568V606H563V608H9V606H4V601H2V9H4V4H9V2Z"/><path id="Vector_3" fill="#C53731" d="M10 4H562V6H566V10H568V600H566V604H562V606H10V604H6V600H4V10H6V6H10V4Z"/><path id="Vector_4" fill="#962924" d="M10 5H562V7H565V10H567V600H565V603H562V605H10V603H7V600H5V10H7V7H10V5Z"/></g><defs><clipPath id="clip0_0_185"><rect width="572" height="610" fill="white"/></clipPath></defs></svg>

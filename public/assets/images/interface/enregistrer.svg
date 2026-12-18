@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="371" height="60" viewBox="0 0 371 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour du bouton" clip-path="url(#clip0_0_16)">
-<path id="Vector" d="M10 0H361V2H369V10H371V50H369V58H361V60H10V58H2V50H0V10H2V2H10V0Z" fill="#472F1F"/>
-<path id="Vector_2" d="M10 3H361V5H366V10H368V50H366V55H361V57H10V55H5V50H3V10H5V5H10V3Z" fill="#FFE6AC"/>
-<path id="Vector_3" d="M12 5H359V7H364V12H366V48H364V53H359V55H12V53H7V48H5V12H7V7H12V5Z" fill="#F2B54C"/>
-<path id="Vector_4" d="M12 6H359V8H363V12H365V48H363V52H359V54H12V52H8V48H6V12H8V8H12V6Z" fill="#FFF4D9"/>
-</g>
-<defs>
-<clipPath id="clip0_0_16">
-<rect width="371" height="60" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="371" height="60" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 371 60"><g id="Contour du bouton" clip-path="url(#clip0_0_16)"><path id="Vector" fill="#472F1F" d="M10 0H361V2H369V10H371V50H369V58H361V60H10V58H2V50H0V10H2V2H10V0Z"/><path id="Vector_2" fill="#FFE6AC" d="M10 3H361V5H366V10H368V50H366V55H361V57H10V55H5V50H3V10H5V5H10V3Z"/><path id="Vector_3" fill="#F2B54C" d="M12 5H359V7H364V12H366V48H364V53H359V55H12V53H7V48H5V12H7V7H12V5Z"/><path id="Vector_4" fill="#FFF4D9" d="M12 6H359V8H363V12H365V48H363V52H359V54H12V52H8V48H6V12H8V8H12V6Z"/></g><defs><clipPath id="clip0_0_16"><rect width="371" height="60" fill="white"/></clipPath></defs></svg>

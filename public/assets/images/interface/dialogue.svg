@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="560" height="71" viewBox="0 0 560 71" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour du dialogue" clip-path="url(#clip0_0_45)">
-<path id="Vector" d="M10 0H550V2H558V10H560V61H558V69H550V71H10V69H2V61H0V10H2V2H10V0Z" fill="#472F1F"/>
-<path id="Vector_2" d="M10 3H550V5H555V10H557V61H555V66H550V68H10V66H5V61H3V10H5V5H10V3Z" fill="#FFE6AC"/>
-<path id="Vector_3" d="M12 5H548V7H553V12H555V59H553V64H548V66H12V64H7V59H5V12H7V7H12V5Z" fill="#F2B54C"/>
-<path id="Vector_4" d="M12 6H548V8H552V12H554V59H552V63H548V65H12V63H8V59H6V12H8V8H12V6Z" fill="#FFF4D9"/>
-</g>
-<defs>
-<clipPath id="clip0_0_45">
-<rect width="560" height="71" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="71" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 560 71"><g id="Contour du dialogue" clip-path="url(#clip0_0_45)"><path id="Vector" fill="#472F1F" d="M10 0H550V2H558V10H560V61H558V69H550V71H10V69H2V61H0V10H2V2H10V0Z"/><path id="Vector_2" fill="#FFE6AC" d="M10 3H550V5H555V10H557V61H555V66H550V68H10V66H5V61H3V10H5V5H10V3Z"/><path id="Vector_3" fill="#F2B54C" d="M12 5H548V7H553V12H555V59H553V64H548V66H12V64H7V59H5V12H7V7H12V5Z"/><path id="Vector_4" fill="#FFF4D9" d="M12 6H548V8H552V12H554V59H552V63H548V65H12V63H8V59H6V12H8V8H12V6Z"/></g><defs><clipPath id="clip0_0_45"><rect width="560" height="71" fill="white"/></clipPath></defs></svg>

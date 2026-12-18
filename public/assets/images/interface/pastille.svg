@@ -1,13 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="48" viewBox="0 0 90 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Contour de la pastille" clip-path="url(#clip0_0_97)">
-<path id="Vector" d="M7 0H83V2H88V7H90V41H88V46H83V48H7V46H2V41H0V7H2V2H7V0Z" fill="#FFF4D9"/>
-<path id="Vector_2" d="M7 2H83V4H86V7H88V41H86V44H83V46H7V44H4V41H2V7H4V4H7V2Z" fill="#FFE6AC"/>
-<path id="Vector_3" d="M7 3H83V5H85V7H87V41H85V43H83V45H7V43H5V41H3V7H5V5H7V3Z" fill="#F2B54C"/>
-<path id="Vector_4" d="M7 4H83V6H84V7H86V41H84V42H83V44H7V42H6V41H4V7H6V6H7V4Z" fill="#FFE6AC"/>
-</g>
-<defs>
-<clipPath id="clip0_0_97">
-<rect width="90" height="48" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="48" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 90 48"><g id="Contour de la pastille" clip-path="url(#clip0_0_97)"><path id="Vector" fill="#FFF4D9" d="M7 0H83V2H88V7H90V41H88V46H83V48H7V46H2V41H0V7H2V2H7V0Z"/><path id="Vector_2" fill="#FFE6AC" d="M7 2H83V4H86V7H88V41H86V44H83V46H7V44H4V41H2V7H4V4H7V2Z"/><path id="Vector_3" fill="#F2B54C" d="M7 3H83V5H85V7H87V41H85V43H83V45H7V43H5V41H3V7H5V5H7V3Z"/><path id="Vector_4" fill="#FFE6AC" d="M7 4H83V6H84V7H86V41H84V42H83V44H7V42H6V41H4V7H6V6H7V4Z"/></g><defs><clipPath id="clip0_0_97"><rect width="90" height="48" fill="white"/></clipPath></defs></svg>
