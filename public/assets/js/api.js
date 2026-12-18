@@ -1,0 +1,1 @@
+async function appelApi(e,n={}){const t={...enTetesMemoire,...n.headers||{}};return"POST"===n.method?.toUpperCase()&&(t["X-PokeSafari"]="1"),n.body&&!t["Content-Type"]&&(t["Content-Type"]="application/json"),requete(e,{...n,headers:t})}

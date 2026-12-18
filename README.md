@@ -9,6 +9,7 @@ SAE 301 « Développer des parcours utilisateur au sein d'un SI », BUT MMI, 202
 - [Maquettes Figma](https://www.figma.com/design/QKs4aDTzZnnYHnrQMy2B4j/SAE-301---Pok%C3%A9mon?node-id=0-1&t=G2hRJf2YSIahSA44-1) : parcours utilisateurs, MCD (Merise), schéma relationnel (MLD) et diagramme de classes UML
 - [Trello, sprint 1](https://trello.com/b/2Vs1DXRu/sae-301-pok%C3%A9mont)
 - [Trello, sprint 2](https://trello.com/b/5JFIRTOA/sae-301-pok%C3%A9mon-sprint-2)
+- [Crédits des animations de survol](docs/credits-animations.md)
 
 ## Sommaire
 
@@ -56,6 +57,7 @@ La carte contient quatre lieux accessibles dès le départ et une grotte légend
 - **Choix jour / nuit.** Le visiteur sélectionne le jour ou la nuit sur la carte. Le décor et le Pokémon rencontré changent selon le moment choisi.
 - **Compagnon et conseils.** Le compagnon raconte des anecdotes et suggère une rencontre à découvrir. Quand le lieu est terminé, il propose un autre lieu.
 - **Fiches et Pokédex.** Le Pokédex affiche les fiches déjà découvertes et leur nombre. La barre de recherche permet de saisir tout ou partie d'un nom, ou le numéro exact d'un Pokémon. Le filtre par type peut être utilisé seul ou avec la recherche. Si aucun résultat ne correspond, le Pokédex affiche un message. Une fiche est enregistrée une seule fois par visite.
+- **Animations de survol et accessibilité motrice.** Le survol ou le focus clavier des cartes compagnons et de la rencontre déclenche les animations WebP prévues (avec retour à l'image d'origine), tout en restant désactivées si la préférence système `prefers-reduced-motion: reduce` est active.
 - **Découverte légendaire.** Après les huit découvertes ordinaires, la grotte s'ouvre. Le visiteur y rencontre Reshiram ou Zekrom selon le mode Noir ou Blanc.
 - **Progression et grotte.** La carte indique la condition pour ouvrir la grotte. Le visiteur retrouve sa progression dans le même navigateur.
 - **Notes d'observation.** Le visiteur peut écrire une note personnelle sur un lieu. Il la retrouve dans ses notes dès l'envoi, quel que soit son statut. L'administrateur peut la lire pour la vérifier.

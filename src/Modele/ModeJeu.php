@@ -1,0 +1,2 @@
+<?php
+ declare(strict_types=1); enum ModeJeu: string { case Noir = 'Noir'; case Blanc = 'Blanc'; public function legendaire(): string { if ($this === self::Noir) { return 'Zekrom'; } return 'Reshiram'; } }

@@ -1,0 +1,2 @@
+<?php
+ declare(strict_types=1); spl_autoload_register(function (string $classe): void { foreach (['', 'Modele/', 'Donnees/', 'Services/'] as $dossier) { $chemin = __DIR__ . '/' . $dossier . $classe . '.php'; if (is_file($chemin)) { require_once $chemin; return; } } }); date_default_timezone_set('Europe/Paris'); 
