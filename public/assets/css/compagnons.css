@@ -46,7 +46,7 @@
     grid-template-rows: 14.9% 13.33% 55.83% 1.88% 6.66% auto;
     text-align: center;
     height: 100dvh;
-    min-height: max(540px, 48vw);
+    min-height: 0;
     background: var(--sol) center / 100% 100% no-repeat, var(--fond-choix);
     color: var(--interface-blanc);
 }
@@ -133,6 +133,16 @@
     width: max(165px, 15.49%);
     height: max(44px, 5.83%);
     font-size: max(11px, .83vw);
+}
+/* Sur un écran large, limiter aussi la taille des éléments par la hauteur disponible. */
+@media (min-width: 961px) and (min-height: 481px) {
+    .selection .logo { width: min(19.1vw, 37dvh); margin-top: min(3.26vw, 5dvh); }
+    .selection h1, .vedette .identite { font-size: min(2.22vw, 4.6dvh); }
+    .selection header p, .apercu { font-size: clamp(11px, .903vw, 2dvh); }
+    .vedette small { font-size: clamp(11px, .83vw, 1.9dvh); }
+    .carrousel { grid-template-rows: minmax(0, 1fr); }
+    .chevron { width: clamp(44px, 3.89vw, 9dvh); }
+    .choisir { font-size: clamp(12px, 1.11vw, 2.5dvh); }
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 619px) {
     .noir .dragon { width: 230%; top: max(225px, 33%); left: -40%; }
